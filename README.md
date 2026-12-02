@@ -39,3 +39,11 @@ las macros deben comprobarse en tu equipo.
 
 La corrección vigente de 5G y SAR EN se describe en CORRECCION_5G_SAR_EN.txt.
 La carpeta datos/ incluye la base ampliada con Module Port y SCS.
+
+
+## Customs persistentes
+
+Consulta LEEME_CUSTOMS.txt. La base predeterminada de esta entrega es
+`datos/Base_de_datos_Final_V1.xlsx`, copia exacta de la última base adjuntada.
+Los customs se crean con el botón «Crear custom» y se recuerdan en
+`customs_guardados.json`; su copia de base se guarda con los nombres elegidos.

@@ -1,4 +1,8 @@
 {
+  "Actualizacion_Customs.zip": {
+    "bytes": 40390,
+    "sha256": "65fa3f3ab921906e48c2c897995245022a306db3d4d6b04897f1c79b310657b3"
+  },
   "CAMBIOS_Y_VALIDACION/DETALLE_CORRECCIONES.txt": {
     "bytes": 2270,
     "sha256": "4f79ed694ee679fb4f1cd8e0dc4321fdaa4df78b91e8138cf5c47c5c959eafb3"
@@ -27,9 +31,13 @@
     "bytes": 367,
     "sha256": "6ce3d974b8557333028fec5f3f21d16f83a2d36ab469b57dfa0c29277e810445"
   },
+  "LEEME_CUSTOMS.txt": {
+    "bytes": 2703,
+    "sha256": "1a48db55b1c78ed2b0f4b9508d231c46ca60fb901bc0b6b4634de8a30f22073c"
+  },
   "README.md": {
-    "bytes": 1764,
-    "sha256": "26fbf223c481d0291cee9014a0397c8569cd8fd5909d30b824dff9ef5d04ee22"
+    "bytes": 2090,
+    "sha256": "9299aee920fad0d9cecb0b762edca9261e4b2f33636bc9354f95ca6e7c6e14be"
   },
   "apoyo_tecnologias.py": {
     "bytes": 3094,
@@ -40,8 +48,8 @@
     "sha256": "1fa5251a9bb0a57c95fd7d0bf05d4ae43421d8eb41f7526d84d2d0ece347ff29"
   },
   "base_datos.py": {
-    "bytes": 14662,
-    "sha256": "87afafc036b748cf4d685f87bf0962a128e1d73510e9eda47ff306a07db6a7a6"
+    "bytes": 14801,
+    "sha256": "9a1790cf5f77c4d5d2bd2a25230ef622fb5ed150f3b42d5db1e6065bd0219fa5"
   },
   "columnas_originales.py": {
     "bytes": 3631,
@@ -56,24 +64,28 @@
     "sha256": "cf2c1f4a872e2c0125c88f3a920dc40b9dc3dd896855a02e071989712050e374"
   },
   "cuestionario_ensayo.py": {
-    "bytes": 46750,
-    "sha256": "397f2c73c39fe8499c2b19badcdc1b1e6b8bc2f7a2d25f757d6b5fba6c49cdd9"
+    "bytes": 51058,
+    "sha256": "201c3de0d34ea941b034a1b8569b886fba4fcb4e257349ca6a9c70112855336d"
   },
-  "datos/Base_de_datos_bandas_canales_frecuencias_corregido.xlsx": {
-    "bytes": 786439,
-    "sha256": "4ff3b760fd00603948590f0f5259fdf9f78e143a489e5821228f04dffedc6f43"
+  "customs.py": {
+    "bytes": 25845,
+    "sha256": "6ff541021f7c85889e61e93e0b790fb1ef4ff87303ae4ba3d7dbfb6355d24385"
+  },
+  "datos/Base_de_datos_Final_V1.xlsx": {
+    "bytes": 23342663,
+    "sha256": "de80e5f3bcdc57e3800b820c2c1d1935ff7146c96733e31401ce01b98c31a2b5"
   },
   "entradas_bandas.py": {
     "bytes": 2115,
     "sha256": "294be2e51944fb2aa3e19e94f9d5d9f64ac3d47b726bb13abed7d3c904c2d800"
   },
   "formulario_bd.py": {
-    "bytes": 15441,
-    "sha256": "8def2647a0e4026f0154a7cb846cb0281ad7c7bfe1f70d1a122bd3da9510a01f"
+    "bytes": 16355,
+    "sha256": "6c33a32c4b33502ca006f47a3b168a6db669bd92b805d0102fd06c8d07a2998d"
   },
   "generador_excel.py": {
-    "bytes": 30548,
-    "sha256": "41791d06a54f74f9aa903d918083c81a3859de7c24c682a402119d7624906962"
+    "bytes": 30696,
+    "sha256": "4e54089fa13e17ff41120c5a6c484c8304cee5d3dccf29cf26ebae9d8215721c"
   },
   "generar_desde_json.py": {
     "bytes": 2056,

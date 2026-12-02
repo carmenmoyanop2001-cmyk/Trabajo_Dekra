@@ -22,6 +22,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from opciones_ensayo import slots_incluidos
 from base_datos import Catalogo, BASE_PREDETERMINADA
+from customs import cargar_config, opciones as opciones_custom, es_custom, crear_custom, actualizar_catalogo, dialogo as dialogo_custom
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ERROR_GENERADOR = ''
@@ -558,8 +559,10 @@ class TecnologiaBloque(ttk.Frame):
         super().__init__(master)
         self.nombre = nombre
         self.var = tk.BooleanVar(value=False)
-        ttk.Checkbutton(self, text=nombre, variable=self.var,
-                        command=self._al_cambiar).pack(anchor="w")
+        self.selector = ttk.Checkbutton(self, text=nombre, variable=self.var,
+                                        command=self._al_cambiar)
+        self.selector.pack(anchor="w")
+        self.titulo = nombre
         self.panel = fabrica_panel(self, nombre)
 
     def _al_cambiar(self):
@@ -579,8 +582,8 @@ class TecnologiaBloque(ttk.Frame):
 
     def lineas(self):
         if not self.activa():
-            return [f"{self.nombre}: {NO}"]
-        return [f"{self.nombre}: {SI}"] + ["  " + l for l in self.panel.lineas()]
+            return [f"{self.titulo}: {NO}"]
+        return [f"{self.titulo}: {SI}"] + ["  " + l for l in self.panel.lineas()]
 
 
 # Tecnologías disponibles (se irán ampliando)
@@ -660,11 +663,18 @@ class App(tk.Tk):
         self.carpeta_guardado = Path(__file__).resolve().parent
         self.elementos = {}                       # clave -> ElementoSeccion
         self.tecnologias = {}                     # nombre -> TecnologiaBloque
+        self._custom_busy = False
+        self.custom_config = {'version': 1, 'customs': []}
         try:
-            self.catalogo = Catalogo()
+            self.custom_config = cargar_config()
+        except (OSError, ValueError) as exc:
+            self.after_idle(lambda error=str(exc): messagebox.showwarning('Customs guardados', error))
+        base_inicial = self.custom_config.get('base_datos') or BASE_PREDETERMINADA
+        try:
+            self.catalogo = Catalogo(base_inicial)
         except (OSError, ValueError):
             self.catalogo = None
-        self.var_base = tk.StringVar(value=str(self.catalogo.path if self.catalogo else BASE_PREDETERMINADA))
+        self.var_base = tk.StringVar(value=str(self.catalogo.path if self.catalogo else base_inicial))
 
         self._crear_widgets()
         self._configurar_rueda()
@@ -708,6 +718,16 @@ class App(tk.Tk):
         marco_tec.pack(fill="x", pady=4)
         ttk.Label(marco_tec, text="Marca las tecnologías que aplican:",
                   foreground="#555555").pack(anchor="w", pady=(0, 4))
+        self.marco_customs = ttk.LabelFrame(marco_tec, text='Customs', padding=(8, 6))
+        self.marco_customs.pack(fill='x', pady=(6, 8))
+        self.boton_crear_custom = ttk.Button(self.marco_customs, text='Crear custom', command=self._crear_custom)
+        self.boton_crear_custom.pack(anchor='w')
+        ttk.Label(self.marco_customs, text='Define nombre, región, banda, canal, frecuencia y modo. Los customs se conservan para próximos cuestionarios.',
+                  foreground='#555555', wraplength=620).pack(anchor='w', pady=4)
+        self.custom_contenido = ttk.Frame(self.marco_customs)
+        self.custom_contenido.pack(fill='x')
+        self.custom_reutilizar = ttk.Frame(self.marco_customs)
+        self.custom_reutilizar.pack(fill='x')
         self._actualizar_tecnologias()
 
     def _actualizar_tecnologias(self, anteriores=None):
@@ -718,9 +738,12 @@ class App(tk.Tk):
             self.marco_otros.destroy()
         self.tecnologias = {}
         self.marco_otros = None
+        customs = opciones_custom(self.catalogo) if self.catalogo else {}
+        for child in self.custom_reutilizar.winfo_children():
+            child.destroy()
         for nombre, fabrica in fabricas(self.catalogo, wlan=PanelWLAN) if self.catalogo else []:
-            parent = self.marco_tec
-            if nombre == 'BT' or nombre.startswith('Custom'):
+            parent = self.custom_contenido if es_custom(nombre) else self.marco_tec
+            if nombre == 'BT':
                 if self.marco_otros is None:
                     self.marco_otros = ttk.Frame(self.marco_tec)
                     self.marco_otros.pack(fill='x', pady=(8, 0))
@@ -731,13 +754,67 @@ class App(tk.Tk):
             bloque = TecnologiaBloque(parent, nombre, fabrica)
             bloque.pack(fill="x", pady=2)
             self.tecnologias[nombre] = bloque
+            if nombre in customs:
+                bloque.titulo = customs[nombre]
+                bloque.selector.configure(text=customs[nombre])
             if anteriores and nombre in anteriores:
                 bloque.panel.cargar(anteriores[nombre])
                 bloque.var.set(True)
                 bloque._al_cambiar()
-                if parent is not self.marco_tec:
+                if self.marco_otros is not None and parent is self.otros_contenido:
                     self.otros_contenido.pack(fill='x')
                     self.otros_boton.configure(text='Ocultar otras tecnologías')
+
+        presentes = {name.casefold() for name in customs.values()}
+        for custom in self.custom_config.get('customs', []):
+            if custom['nombre'].casefold() not in presentes:
+                ttk.Button(self.custom_reutilizar, text='Añadir custom guardado: ' + custom['nombre'],
+                           command=lambda definition=custom: self._crear_custom(definition)).pack(anchor='w', pady=2)
+
+    def _crear_custom(self, definicion=None):
+        if self._custom_busy:
+            return
+        if self.catalogo is None:
+            messagebox.showwarning('Falta la base', 'Elige primero una base de datos XLSX válida.')
+            return
+        definicion = definicion or dialogo_custom(self, self._marcadas(self.var_region))
+        if definicion is None:
+            return
+        anteriores = {n: b.seleccion() for n, b in self.tecnologias.items() if b.activa()}
+        self._custom_busy = True
+        self.boton_crear_custom.configure(state='disabled')
+        espera = ProgresoDialog(self, 'Guardando el custom y la copia de la base de datos…')
+        cola = queue.Queue()
+        original = self.catalogo
+        base = original.path
+        def trabajo():
+            try:
+                cola.put(('ok', crear_custom(base, definicion,
+                    cargar_catalogo=lambda path: actualizar_catalogo(original, path))))
+            except Exception as exc:
+                cola.put(('error', exc))
+        threading.Thread(target=trabajo, daemon=True).start()
+        def revisar():
+            try:
+                estado, resultado = cola.get_nowait()
+            except queue.Empty:
+                self.after(200, revisar)
+                return
+            espera.destroy()
+            self._custom_busy = False
+            self.boton_crear_custom.configure(state='normal')
+            if estado == 'error':
+                messagebox.showerror('No se pudo crear el custom', str(resultado))
+                return
+            self.custom_config = resultado['config']
+            self.catalogo = resultado['catalogo']
+            self.var_base.set(str(resultado['base_datos']))
+            custom = resultado['custom']
+            anteriores[custom['slot']] = {'bandas': [custom['banda']], 'modos': [custom['modo']]}
+            self._actualizar_tecnologias(anteriores)
+            messagebox.showinfo('Custom guardado',
+                f"{custom['nombre']} guardado en {custom['slot']}.\n\nBase de datos creada:\n{resultado['base_datos']}\n\nEstará disponible en los siguientes cuestionarios.")
+        self.after(200, revisar)
 
     def _mostrar_otros(self):
         if self.otros_contenido.winfo_manager():

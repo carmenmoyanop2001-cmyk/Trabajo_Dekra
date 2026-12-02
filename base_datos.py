@@ -10,7 +10,9 @@ import zipfile
 
 from lxml import etree as E
 
-BASE_PREDETERMINADA = Path(__file__).parent / 'datos/Base_de_datos_bandas_canales_frecuencias_corregido.xlsx'
+_BASE_FINAL = Path(__file__).parent / 'datos/Base_de_datos_Final_V1.xlsx'
+BASE_PREDETERMINADA = (_BASE_FINAL if _BASE_FINAL.exists() else
+                      Path(__file__).parent / 'datos/Base_de_datos_bandas_canales_frecuencias_corregido.xlsx')
 NS = {'s': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 

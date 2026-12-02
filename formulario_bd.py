@@ -117,6 +117,24 @@ class PanelCatalogo(ttk.Frame):
             ['Modos: ' + ', '.join(self.modos_guardados)] if self.modos_guardados else [])
 
 
+class PanelCustomCatalogo(PanelCatalogo):
+    """Los customs definidos muestran sus datos, sin ofrecer slots vacíos."""
+    def __init__(self, master, nombre, catalogo):
+        super().__init__(master, nombre, catalogo)
+        self.registros_custom = catalogo.registros(nombre)
+        text = '\n'.join(self._detalle(r) for r in self.registros_custom)
+        ttk.Label(self, text=text, wraplength=590, foreground='#555555').pack(anchor='w', pady=4)
+
+    @staticmethod
+    def _detalle(r):
+        return (f"Región: {r.params.get('cert', '-')} | Banda: {r.band} | Canal: {r.channel} | "
+                f"Frecuencia: {r.frequency} MHz | Modo: {r.params.get('mode', '-')}")
+
+    def lineas(self):
+        selected = set(self.entrada.seleccion())
+        return [self._detalle(r) for r in self.registros_custom if r.band in selected]
+
+
 class Panel5GCatalogo(PanelCatalogo):
     def __init__(self, master, nombre, catalogo):
         super().__init__(master, nombre, catalogo)
@@ -333,7 +351,9 @@ def fabricas(catalogo, wlan=None):
     for tech in ('LTE', 'LTE CAT M1', 'LTE NB-IoT'):
         out.append((tech, lambda m, n: PanelCatalogo(m, n, catalogo)))
     out += [('5G', lambda m, n: Panel5GCatalogo(m, n, catalogo)), ('WLAN', wlan)]
-    for tech in ['BT'] + [f'Custom{n}' for n in range(1, 9)]:
-        if tech in catalogo.by_tech:
-            out.append((tech, lambda m, n: PanelCatalogo(m, n, catalogo)))
+    from customs import opciones
+    if 'BT' in catalogo.by_tech:
+        out.append(('BT', lambda m, n: PanelCatalogo(m, n, catalogo)))
+    for tech in opciones(catalogo):
+        out.append((tech, lambda m, n: PanelCustomCatalogo(m, n, catalogo)))
     return out

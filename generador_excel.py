@@ -92,6 +92,9 @@ def _publicar(datos, salida, dir_plantilla, log, catalogo=None):
         # No volver a sobrescribir los enlaces originales con el motor historico COUNT/INDEX.
         _inicializar_distancias_sar(candidate)
         _ajustar_bordes_bx_sar_en(candidate)
+        if catalogo is not None:
+            from customs import agregar_pestanas
+            agregar_pestanas(candidate, datos, catalogo, resumen)
         errors = validar(str(candidate), verbose=False)
         if errors:
             raise ValueError('El Excel no supera la validación: ' + '; '.join(errors))

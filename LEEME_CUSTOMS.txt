@@ -1,0 +1,53 @@
+CUSTOMS — CÓMO USAR LA ACTUALIZACIÓN
+
+PROGRAMA COMPLETO
+Extrae todo el ZIP en una carpeta nueva. Conserva juntas las carpetas
+plantilla, datos y herramientas. Ejecuta INICIAR_CUESTIONARIO.bat.
+Se incluye, sin cambios de contenido, la base Base_de_datos_Final_V1.xlsx.
+
+SOLO ACTUALIZACIÓN
+Si ya tienes la carpeta completa funcionando, cierra el cuestionario y
+extrae Actualizacion_Customs.zip dentro de esa carpeta. Sustituye los cuatro
+archivos .py existentes y añade customs.py. Conserva tus plantillas y datos.
+
+CREAR UN CUSTOM
+1. Elige la base de datos que quieres ampliar.
+2. En la sección Customs, pulsa Crear custom.
+3. Escribe nombre (opcional), banda, canal, frecuencia en MHz y modo.
+   Selecciona una o varias regiones: EN, FCC e ISED.
+4. Se ocupa el primer CustomN libre: Custom1, Custom2, etc. Esta base tiene
+   ocho espacios. Los customs ya definidos nunca se sobrescriben.
+5. Se guarda una nueva base junto a la elegida. Por ejemplo:
+   Base_de_datos_Final_V1_Radio_A.xlsx
+   Con una segunda alta: Base_de_datos_Final_V1_Radio_A_Radio_B.xlsx
+   Si el archivo ya existe se añade un sufijo numérico, sin sobrescribirlo.
+6. El custom recién creado queda seleccionado y la nueva base queda activa.
+7. Genera el ensayo. Cada custom seleccionado tiene su propia pestaña con
+   el nombre elegido. Introduce su potencia media medida en la columna G;
+   las tablas de apoyo del programa quedan enlazadas a esa entrada.
+
+PRÓXIMOS CUESTIONARIOS
+Los nombres y definiciones se guardan en customs_guardados.json junto al
+programa. No borres ese archivo: al reabrir se recuperan la última base y
+las opciones creadas. No se modifican archivos Python al crear customs.
+Si eliges otra base, puedes añadir los customs anteriores mediante los
+botones Añadir custom guardado; también usan el primer CustomN libre.
+Si mueves una base a otra carpeta, elígela de nuevo con Elegir base de datos.
+
+QUÉ CAMBIA
+- cuestionario_ensayo.py: creación y recuperación en la interfaz.
+- formulario_bd.py: oculta slots vacíos y muestra los customs definidos.
+- generador_excel.py: añade las pestañas de customs seleccionados.
+- base_datos.py: utiliza la base Final V1 incluida, con compatibilidad con
+  la ruta anterior para instalaciones existentes.
+- customs.py: persistencia, copia de la base y vistas de customs.
+
+El resto del código y de las plantillas se conserva. No se sobrescribe la
+base original ni se recalculan sus valores RF, RB, canales o frecuencias.
+
+CARPETAS DE RED
+CMD no admite una ruta UNC como directorio actual. Si inicias desde una
+carpeta de red y aparece ese aviso, abre CMD y utiliza:
+  pushd "ruta completa de la carpeta del programa"
+  py -3 cuestionario_ensayo.py
+  popd
