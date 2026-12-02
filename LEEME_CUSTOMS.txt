@@ -7,8 +7,7 @@ Se incluye, sin cambios de contenido, la base Base_de_datos_Final_V1.xlsx.
 
 SOLO ACTUALIZACIÓN
 Si ya tienes la carpeta completa funcionando, cierra el cuestionario y
-extrae Actualizacion_Customs.zip dentro de esa carpeta. Sustituye los cuatro
-archivos .py existentes y añade customs.py. Conserva tus plantillas y datos.
+extrae Actualizacion_Rendimiento.zip dentro de esa carpeta. Sustituye los archivos .py incluidos y añade los que falten. Conserva tus plantillas y datos.
 
 CREAR UN CUSTOM
 1. Elige la base de datos que quieres ampliar.

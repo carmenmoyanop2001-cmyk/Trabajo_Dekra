@@ -16,6 +16,8 @@ import json
 import queue
 import sys
 import threading
+import time
+import traceback
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
@@ -945,7 +947,8 @@ class App(tk.Tk):
         """Devuelve (errores, widget donde mostrar el primer error o None)."""
         errores = self._validar_general()
         try:
-            self.catalogo = Catalogo(self.var_base.get())
+            if self.catalogo is None or not self.catalogo.vigente(self.var_base.get()):
+                self.catalogo = Catalogo(self.var_base.get())
         except (OSError, ValueError) as exc:
             errores.append('Elige una base de datos XLSX válida: ' + str(exc))
         destino = self.marco_proyecto if errores else None
@@ -1067,27 +1070,47 @@ class App(tk.Tk):
         except OSError as exc:
             messagebox.showerror('Error al guardar las respuestas', str(exc))
             return
-        espera = ProgresoDialog(self, "Generando el Excel de la toma de datos…")
+        registro = ruta_txt.with_suffix('.generacion.log')
+        espera = ProgresoDialog(self, "Generando el Excel de la toma de datos…", registro=registro)
         cola = queue.Queue()
 
         def trabajo():
             try:
-                cola.put(('ok', generar_excel(datos, str(salida), log=lambda *a: None, catalogo=catalogo)))
-            except Exception as exc:                      # se muestra al usuario
+                with registro.open('w', encoding='utf-8', buffering=1) as log_file:
+                    def informar(*parts):
+                        text = ' '.join(str(p) for p in parts)
+                        log_file.write(f'{datetime.now():%Y-%m-%d %H:%M:%S} {text}\n')
+                        cola.put(('progreso', text))
+                    informar('Proyecto:', datos['proyecto'])
+                    informar('Base de datos:', catalogo.path)
+                    informar('Regiones:', ', '.join(datos['region']))
+                    informar('Tecnologías:', json.dumps(datos['tecnologias'], ensure_ascii=False))
+                    try:
+                        result = generar_excel(datos, str(salida), log=informar, catalogo=catalogo)
+                    except Exception:
+                        log_file.write(traceback.format_exc())
+                        raise
+                    cola.put(('ok', result))
+            except Exception as exc:
                 cola.put(('error', exc))
 
         threading.Thread(target=trabajo, daemon=True).start()
 
         def revisar():
-            try:
-                estado, res = cola.get_nowait()
-            except queue.Empty:
-                self.after(200, revisar)
-                return
+            while True:
+                try:
+                    estado, res = cola.get_nowait()
+                except queue.Empty:
+                    self.after(200, revisar)
+                    return
+                if estado == 'progreso':
+                    espera.actualizar(res)
+                    continue
+                break
             espera.destroy()
             if estado == 'error':
                 messagebox.showerror("Error al generar el Excel",
-                                     f"El archivo de texto sí se generó:\n{ruta_txt}\n\nPero el Excel falló:\n{res}")
+                                     f"El archivo de texto sí se generó:\n{ruta_txt}\n\nPero el Excel falló:\n{res}\n\nRegistro completo:\n{registro}")
                 return
             hojas = ", ".join(res['hojas'])
             avisos = res.get('avisos', [])
@@ -1100,20 +1123,44 @@ class App(tk.Tk):
 class ProgresoDialog(tk.Toplevel):
     """Ventana sencilla de espera con barra indeterminada."""
 
-    def __init__(self, master, texto):
+    def __init__(self, master, texto, registro=None):
         super().__init__(master)
+        self.inicio = time.monotonic()
+        self._timer_id = None
         self.title("Un momento…")
         self.transient(master)
         self.resizable(False, False)
         marco = ttk.Frame(self, padding=20)
         marco.pack()
-        ttk.Label(marco, text=texto).pack(pady=(0, 10))
+        self.fase = tk.StringVar(value=texto)
+        ttk.Label(marco, textvariable=self.fase, wraplength=560).pack(pady=(0, 10))
+        self.tiempo = tk.StringVar()
+        ttk.Label(marco, textvariable=self.tiempo).pack(pady=(0, 6))
+        if registro is not None:
+            ttk.Label(marco, text='Registro: ' + str(registro), wraplength=560,
+                      foreground='#555555').pack(pady=(0, 8))
         barra = ttk.Progressbar(marco, mode="indeterminate", length=280)
         barra.pack()
         barra.start(15)
         self.protocol("WM_DELETE_WINDOW", lambda: None)
         self.update_idletasks()
         self.grab_set()
+        self._reloj()
+
+    def actualizar(self, texto):
+        self.fase.set(texto)
+
+    def _reloj(self):
+        seconds = int(time.monotonic() - self.inicio)
+        minutes, seconds = divmod(seconds, 60)
+        self.tiempo.set(f'Tiempo transcurrido: {minutes:02d}:{seconds:02d}')
+        self._timer_id = self.after(1000, self._reloj)
+
+    def destroy(self):
+        if self._timer_id is not None:
+            self.after_cancel(self._timer_id)
+            self._timer_id = None
+        super().destroy()
 
 
 if __name__ == "__main__":

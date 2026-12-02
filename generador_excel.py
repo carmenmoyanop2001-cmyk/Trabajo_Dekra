@@ -8,6 +8,7 @@ import os, re, json, zipfile, sys
 from pathlib import Path
 import tempfile
 import gc
+import shutil
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -56,7 +57,8 @@ def _publicar(datos, salida, dir_plantilla, log, catalogo=None):
     target = Path(salida)
     if target.suffix.lower() != '.xlsm':
         raise ValueError('La salida debe tener extensión .xlsm.')
-    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+    log("Validando selección y preparando archivos locales…")
+    with tempfile.TemporaryDirectory(prefix="dekra_generacion_") as tmp:
         candidate = Path(tmp) / 'datos.xlsm'
         resumen = (_generar(datos, str(candidate), dir_plantilla, log, catalogo) if catalogo is not None else
                    _generar(datos, str(candidate), dir_plantilla, log))
@@ -65,6 +67,7 @@ def _publicar(datos, salida, dir_plantilla, log, catalogo=None):
         # acumular ambas matrices en memoria.
         gc.collect()
         from corregir_2g3g import corregir_en_sitio
+        log('Comprobando fechas y formatos de 2G/3G…')
         corregir_en_sitio(candidate)
         if not datos['conducida']:
             names = {s: s.removeprefix('Conducted ') for s in resumen['hojas'] if s.startswith('Conducted ')}
@@ -73,6 +76,7 @@ def _publicar(datos, salida, dir_plantilla, log, catalogo=None):
                 renombrar_resumen(resumen, names)
         if catalogo is not None:
             from sar_en_canales import aplicar as adaptar_canales_en
+            log('Adaptando las referencias originales SAR…')
             resumen['formulas_cc_cd_en'] = 0  # SAR EN se restaura íntegramente desde su original.
             resumen['formulas_cc_cd_fcc'] = adaptar_canales_en(candidate, dir_plantilla or DIR_PLANTILLA,
                                                              destino='SAR FCC-ISED')
@@ -83,9 +87,11 @@ def _publicar(datos, salida, dir_plantilla, log, catalogo=None):
             from overview import BAT_LIBRES, FILA_CORTE
             extras = max(0, len(datos['baterias']) - BAT_LIBRES)
             overview = lambda row: row + extras if row >= FILA_CORTE else row
-            aplicar(candidate, datos, catalogo, resumen, overview=overview)
+            log('Preparando la presentación de las tecnologías…')
+            aplicar(candidate, datos, catalogo, resumen, overview=overview, log=log)
             gc.collect()
         from columnas_originales import aplicar as ocultar_columnas_originales
+        log('Restaurando visibilidad de columnas y formatos…')
         resumen['columnas_originales'] = ocultar_columnas_originales(candidate)
         resumen['pestanas_protegidas_identicas'] = [name for name in resumen.get('pestanas_protegidas_identicas', [])
                                                    if name not in resumen['columnas_originales']['modificadas']]
@@ -95,11 +101,24 @@ def _publicar(datos, salida, dir_plantilla, log, catalogo=None):
         if catalogo is not None:
             from customs import agregar_pestanas
             agregar_pestanas(candidate, datos, catalogo, resumen)
+        log('Validando la estructura y los enlaces del Excel…')
         errors = validar(str(candidate), verbose=False)
         if errors:
             raise ValueError('El Excel no supera la validación: ' + '; '.join(errors))
         _validar_hojas_sar(candidate, datos['region'])
-        os.replace(candidate, target)
+        log('Copiando el Excel validado a la carpeta de destino…')
+        # Procesar localmente evita releer el libro decenas de veces por SMB.
+        # Publicar mediante un temporal del destino mantiene el reemplazo atómico.
+        fd, stage = tempfile.mkstemp(prefix='.' + target.name + '.', suffix='.tmp', dir=target.parent)
+        try:
+            with os.fdopen(fd, 'wb') as out, candidate.open('rb') as src:
+                shutil.copyfileobj(src, out, 1024 * 1024)
+                out.flush()
+                os.fsync(out.fileno())
+            os.replace(stage, target)
+        finally:
+            if os.path.exists(stage):
+                os.unlink(stage)
     log(f'Excel validado: {target}')
     return resumen
 
@@ -332,7 +351,7 @@ def _generar(datos, salida, dir_plantilla=None, log=print, catalogo=None):
             if name not in cache:
                 cache[name] = Hoja(os.path.join(dirp, 'formatos', ARCHIVOS[name]))
             return cache[name]
-        hojas, planes, db_records, db_warnings = construir(catalogo, datos, source, base)
+        hojas, planes, db_records, db_warnings = construir(catalogo, datos, source, base, log=log)
         conds = [n for n in hojas if not n.startswith('SAR ')]
     # Las hojas seleccionadas son también plantillas de toma de datos cuando
     # no se prevén conducidos. Tune-Up conserva sus enlaces y límites originales.
@@ -418,6 +437,7 @@ def _generar(datos, salida, dir_plantilla=None, log=print, catalogo=None):
                 content = sin_selector_automatico(content)
             zo.writestr(p, content); escritas.add(p)
         for n in orden:
+            log('Escribiendo ' + n + '…')
             num = nums[n]
             sp = f'xl/worksheets/sheet{num}.xml'
             if n in hojas:

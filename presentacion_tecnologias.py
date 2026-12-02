@@ -146,8 +146,8 @@ def _integrar_visible(original, visible, necessary, pictures):
     return visible
 
 
-def _auxiliar(root):
-    copy = deepcopy(root)
+def _auxiliar(root, copiar=True):
+    copy = deepcopy(root) if copiar else root
     properties = copy.find('s:sheetPr', NS)
     if properties is not None:
         properties.attrib.pop('codeName', None)
@@ -275,7 +275,7 @@ def aplicar_minima(path, datos, catalogo, resumen):
                         if not w.startswith('La base no informa todos los campos de modo/ancho de banda')]
 
 
-def aplicar(path, datos, catalogo, resumen, overview=None):
+def aplicar(path, datos, catalogo, resumen, overview=None, log=None):
     """Mostrar el original filtrado y adaptar únicamente los enlaces RF de apoyo."""
     from apoyo_tecnologias import construir_apoyo, actualizar_xml, renombrar_referencias
     from tecnologias_originales import (EstilosOriginales, registros_vista, preparar,
@@ -319,13 +319,14 @@ def aplicar(path, datos, catalogo, resumen, overview=None):
             last_rid += 1
             aux_part = f'xl/worksheets/sheet{last_part}.xml'
             aux_rid = f'rId{last_rid}'
-            added[aux_part] = E.tostring(_auxiliar(E.fromstring(backend)), encoding='UTF-8', xml_declaration=True, standalone=True)
+            added[aux_part] = backend  # Se enlaza después; no duplicar aquí toda la matriz XML.
             E.SubElement(sheets, '{' + M + '}sheet', name=current, sheetId=str(last_sheet), state='veryHidden', **{'{' + R + '}id': aux_rid})
             E.SubElement(rels, '{' + P + '}Relationship', Id=aux_rid, Type=R + '/worksheet', Target='worksheets/' + Path(aux_part).name)
             E.SubElement(ct, '{' + C + '}Override', PartName='/' + aux_part, ContentType='application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml')
             support[current] = aux_part
             sheet.set('name', name)
-            plan = preparar(original, name, backend, registros[original], datos, folder, dir_originales, styles, avisos)
+            if log: log(f'Filtrando plantilla original de {name}: {len(registros[original])} registros…')
+            plan = preparar(original, name, backend, registros[original], datos, folder, dir_originales, styles, avisos, log=log)
             plans.append(plan)
             parts_by_name[name] = part
         completar_cache(plans)
@@ -338,16 +339,19 @@ def aplicar(path, datos, catalogo, resumen, overview=None):
         for plan in plans:
             part = parts_by_name[plan.nombre]
             current=next(old for old,new in public_names.items() if new==plan.nombre)
+            if log: log('Enlazando entradas y resultados de ' + plan.nombre + '…')
             if current in support:
-                added[support[current]]=E.tostring(_auxiliar(E.fromstring(construir_apoyo(plan))),encoding='UTF-8',xml_declaration=True,standalone=True)
+                added[support[current]]=construir_apoyo(plan, limpiar=lambda root: _auxiliar(root, copiar=False), log=log)
             rendered = folder / Path(part).name
-            root = escribir(plan, rendered, plan_by_name, overview)
+            if log: log('Adaptando fórmulas y filas de ' + plan.nombre + '…')
+            root = escribir(plan, rendered, plan_by_name, overview, log=log)
             verificar_apoyo(plan, rendered)
             if plan.referencias_rotas:
                 avisos.append(f'{plan.nombre}: {plan.referencias_rotas} referencias rotas del original se han dirigido a una celda vacía; revisa esos cálculos antes de usar resultados.')
             changed[part] = rendered
             copiar_relacionados(plan, part, changed, added, ct)
         inventario=json.loads((dir_originales/'inventario.json').read_text(encoding='utf-8'))
+        if log: log('Conservando las pestañas de referencia originales…')
         for nombre,info in inventario['pestanas'].items():
             if nombre in PROTEGIDAS or nombre in FAMILIAS:continue
             last_part+=1;last_sheet+=1;last_rid+=1
@@ -419,6 +423,7 @@ def aplicar(path, datos, catalogo, resumen, overview=None):
                     changed[part], normales[name] = restaurar_normales(changed.get(part, source.read(part)), name,
                         plan_by_name, dir_originales.parent)
         for plan in plans:
+            if log: log('Adaptando auxiliares originales de ' + plan.nombre + '…')
             contenido = construir_auxiliares(plan, plan_by_name)
             if contenido is None:
                 continue

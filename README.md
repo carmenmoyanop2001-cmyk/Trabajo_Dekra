@@ -47,3 +47,11 @@ Consulta LEEME_CUSTOMS.txt. La base predeterminada de esta entrega es
 `datos/Base_de_datos_Final_V1.xlsx`, copia exacta de la última base adjuntada.
 Los customs se crean con el botón «Crear custom» y se recuerdan en
 `customs_guardados.json`; su copia de base se guarda con los nombres elegidos.
+
+
+## Corrección de rendimiento
+
+Consulta `LEEME_RENDIMIENTO.txt`. Esta entrega conserva los customs y
+optimiza la lectura, los índices, la memoria XML y el trabajo en carpetas
+de red. La ventana muestra fases, contadores y tiempo, con registro junto
+al proyecto. No se eliminan combinaciones RF para terminar antes.
