@@ -55,3 +55,7 @@ Consulta `LEEME_RENDIMIENTO.txt`. Esta entrega conserva los customs y
 optimiza la lectura, los índices, la memoria XML y el trabajo en carpetas
 de red. La ventana muestra fases, contadores y tiempo, con registro junto
 al proyecto. No se eliminan combinaciones RF para terminar antes.
+
+
+El cuestionario inicia sin abrir ninguna base de datos. Cada sesión utiliza
+solo el XLSX elegido por el usuario y conserva los customs guardados. Consulta `LEEME_ARRANQUE.txt`.

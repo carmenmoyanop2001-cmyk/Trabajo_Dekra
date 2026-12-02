@@ -1,7 +1,7 @@
 {
   "Actualizacion_Rendimiento.zip": {
-    "bytes": 78471,
-    "sha256": "4e85a56eae60816e34baaa2f225e7a1edb7b7d2f5e307465a07189d2f9ae187f"
+    "bytes": 79630,
+    "sha256": "844bf1c6de70bfcd7fa5fd2edbb0fd2c639edd9057bd63d225a10d1116756cbe"
   },
   "CAMBIOS_Y_VALIDACION/DETALLE_CORRECCIONES.txt": {
     "bytes": 2270,
@@ -23,6 +23,10 @@
     "bytes": 909,
     "sha256": "c190afd6a6c191d38f40070a8ef66df53bcfe35da397a0026d9379c7d49fcc56"
   },
+  "Correccion_Arranque_Base.zip": {
+    "bytes": 14279,
+    "sha256": "28ba7216cb722e04b6534b55a9ecf339571dd22db2344d3a2edd39838c7189a4"
+  },
   "INICIAR_CUESTIONARIO.bat": {
     "bytes": 238,
     "sha256": "4a89917dacfe7dba57fb963aaa64443c83aabdbdbdf13566204e483cd332a02e"
@@ -30,6 +34,10 @@
   "INSTALAR_DEPENDENCIAS.bat": {
     "bytes": 367,
     "sha256": "6ce3d974b8557333028fec5f3f21d16f83a2d36ab469b57dfa0c29277e810445"
+  },
+  "LEEME_ARRANQUE.txt": {
+    "bytes": 1317,
+    "sha256": "838bb3896521be561f8c2329cb8608a13ed355690f11210d74cb6f3e6db9741b"
   },
   "LEEME_CUSTOMS.txt": {
     "bytes": 2703,
@@ -40,8 +48,8 @@
     "sha256": "74a6043c440c9f34df6c7a5917989c54a74373107f4cb7ed1afab837648840e9"
   },
   "README.md": {
-    "bytes": 2408,
-    "sha256": "a590062736048f99d34c9a6480634f808e3b5d136c71970896b8f7ebaaf3cd80"
+    "bytes": 2588,
+    "sha256": "42cc5d92745213f394490d68f3da637f414de03444acf372b3941728e12b808d"
   },
   "apoyo_tecnologias.py": {
     "bytes": 5404,
@@ -68,8 +76,8 @@
     "sha256": "cf2c1f4a872e2c0125c88f3a920dc40b9dc3dd896855a02e071989712050e374"
   },
   "cuestionario_ensayo.py": {
-    "bytes": 53189,
-    "sha256": "39c85ba8d8b95c4e59b4015b806a035ef3daa982fc7c8c5c432ebba2f68a080d"
+    "bytes": 54237,
+    "sha256": "11b9fb4e57a875b6833d8d6e9d8356f4eac2ad00534d724122a98d5be558e67e"
   },
   "customs.py": {
     "bytes": 25845,

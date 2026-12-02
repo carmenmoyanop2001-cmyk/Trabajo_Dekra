@@ -18,12 +18,13 @@ import sys
 import threading
 import time
 import traceback
+import zipfile
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from opciones_ensayo import slots_incluidos
-from base_datos import Catalogo, BASE_PREDETERMINADA
+from base_datos import Catalogo
 from customs import cargar_config, opciones as opciones_custom, es_custom, crear_custom, actualizar_catalogo, dialogo as dialogo_custom
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -671,15 +672,19 @@ class App(tk.Tk):
             self.custom_config = cargar_config()
         except (OSError, ValueError) as exc:
             self.after_idle(lambda error=str(exc): messagebox.showwarning('Customs guardados', error))
-        base_inicial = self.custom_config.get('base_datos') or BASE_PREDETERMINADA
-        try:
-            self.catalogo = Catalogo(base_inicial)
-        except (OSError, ValueError):
-            self.catalogo = None
-        self.var_base = tk.StringVar(value=str(self.catalogo.path if self.catalogo else base_inicial))
+        # Cada sesión utiliza exclusivamente la base elegida por el usuario.
+        # La configuración conserva los customs, no selecciona una base.
+        self.catalogo = None
+        self.var_base = tk.StringVar(value='Selecciona una base de datos con «Elegir base de datos…».')
 
         self._crear_widgets()
         self._configurar_rueda()
+
+    def _avisar_base_no_disponible(self, path, error):
+        texto = (f'No se puede abrir la base de datos seleccionada:\n{path}\n\n'
+                 'Pulsa «Elegir base de datos…» y selecciona su ubicación actual. '
+                 'Los customs guardados se conservan.\n\n' + str(error))
+        self.after_idle(lambda: messagebox.showwarning('Base de datos no disponible', texto, parent=self))
 
     # ------------------------------------------------------------------
     def _crear_widgets(self):
@@ -734,16 +739,24 @@ class App(tk.Tk):
 
     def _actualizar_tecnologias(self, anteriores=None):
         from formulario_bd import fabricas
+        try:
+            customs = opciones_custom(self.catalogo) if self.catalogo else {}
+            opciones = fabricas(self.catalogo, wlan=PanelWLAN) if self.catalogo else []
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+            # La base puede haberse movido o la unidad de red desconectado
+            # después de cargar el catálogo. La ventana debe seguir abierta.
+            self.catalogo = None
+            customs, opciones = {}, []
+            self._avisar_base_no_disponible(self.var_base.get(), exc)
         for bloque in self.tecnologias.values():
             bloque.destroy()
         if getattr(self, 'marco_otros', None):
             self.marco_otros.destroy()
         self.tecnologias = {}
         self.marco_otros = None
-        customs = opciones_custom(self.catalogo) if self.catalogo else {}
         for child in self.custom_reutilizar.winfo_children():
             child.destroy()
-        for nombre, fabrica in fabricas(self.catalogo, wlan=PanelWLAN) if self.catalogo else []:
+        for nombre, fabrica in opciones:
             parent = self.custom_contenido if es_custom(nombre) else self.marco_tec
             if nombre == 'BT':
                 if self.marco_otros is None:
@@ -832,12 +845,16 @@ class App(tk.Tk):
             self._aplicar_base(path)
 
     def _recargar_base(self):
-        self._aplicar_base(self.var_base.get())
+        if self.catalogo is None:
+            self._elegir_base()
+        else:
+            self._aplicar_base(self.var_base.get())
 
     def _aplicar_base(self, path):
         try:
             catalogo = Catalogo(path)
-        except (OSError, ValueError, KeyError) as exc:
+            opciones_custom(catalogo)
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
             messagebox.showerror('Base no válida', str(exc))
             return
         anteriores = {n: b.seleccion() for n, b in self.tecnologias.items() if b.activa()}
@@ -947,7 +964,9 @@ class App(tk.Tk):
         """Devuelve (errores, widget donde mostrar el primer error o None)."""
         errores = self._validar_general()
         try:
-            if self.catalogo is None or not self.catalogo.vigente(self.var_base.get()):
+            if self.catalogo is None:
+                raise ValueError('Pulsa «Elegir base de datos…» antes de generar la toma de datos.')
+            if not self.catalogo.vigente(self.var_base.get()):
                 self.catalogo = Catalogo(self.var_base.get())
         except (OSError, ValueError) as exc:
             errores.append('Elige una base de datos XLSX válida: ' + str(exc))
