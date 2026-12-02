@@ -1,0 +1,20 @@
+CORRECCION DE ARRANQUE: BASE DE DATOS NO DISPONIBLE
+
+1. Cierra el cuestionario.
+2. Copia cuestionario_ensayo.py y customs.py de este ZIP en la carpeta que
+   contiene los archivos del programa y acepta reemplazarlos.
+3. Abre de nuevo INICIAR_CUESTIONARIO.bat.
+4. Si aparece el aviso de base no disponible, pulsa "Elegir base de datos..."
+   y localiza Base_de_datos_Final_V1_Tetra.xlsx en su ubicación actual.
+   La ruta elegida queda guardada para el siguiente inicio.
+
+No borres customs_guardados.json. Este parche no incluye ni sobrescribe
+la base de datos, la configuración guardada, las plantillas ni los proyectos.
+Si la base Tetra no está disponible, puedes seleccionar la base original
+válida y usar "Añadir custom guardado: Tetra" para incorporarlo de nuevo.
+Se conservan las mejoras de rendimiento entregadas anteriormente.
+
+Pruebas: ventana real con ruta ausente al iniciar y tras cargar el catálogo;
+reubicación persistente; reinicio con la nueva ruta; selección inválida;
+configuración sin permiso de escritura. Se conservan las definiciones y el
+XLSX elegido. Progreso, reutilización de catálogo y registro: verificados.

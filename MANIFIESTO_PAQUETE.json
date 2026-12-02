@@ -1,7 +1,7 @@
 {
   "Actualizacion_Rendimiento.zip": {
-    "bytes": 78471,
-    "sha256": "4e85a56eae60816e34baaa2f225e7a1edb7b7d2f5e307465a07189d2f9ae187f"
+    "bytes": 79803,
+    "sha256": "fd7a8b2684bfbec33ca35122f0e1534229650a772851da562d5fb11a6ac555a9"
   },
   "CAMBIOS_Y_VALIDACION/DETALLE_CORRECCIONES.txt": {
     "bytes": 2270,
@@ -23,6 +23,10 @@
     "bytes": 909,
     "sha256": "c190afd6a6c191d38f40070a8ef66df53bcfe35da397a0026d9379c7d49fcc56"
   },
+  "Correccion_Arranque_Base.zip": {
+    "bytes": 22861,
+    "sha256": "bb9e01a3c11058fd60aa294ef9e7409ba3a41bd27906e20fcd06c82ac7f0fbb2"
+  },
   "INICIAR_CUESTIONARIO.bat": {
     "bytes": 238,
     "sha256": "4a89917dacfe7dba57fb963aaa64443c83aabdbdbdf13566204e483cd332a02e"
@@ -30,6 +34,10 @@
   "INSTALAR_DEPENDENCIAS.bat": {
     "bytes": 367,
     "sha256": "6ce3d974b8557333028fec5f3f21d16f83a2d36ab469b57dfa0c29277e810445"
+  },
+  "LEEME_ARRANQUE.txt": {
+    "bytes": 1147,
+    "sha256": "8fe84bcade9f839904492ebc9c7650d263cb7e6b874e97d2029c48ef06d507fa"
   },
   "LEEME_CUSTOMS.txt": {
     "bytes": 2703,
@@ -40,8 +48,8 @@
     "sha256": "74a6043c440c9f34df6c7a5917989c54a74373107f4cb7ed1afab837648840e9"
   },
   "README.md": {
-    "bytes": 2408,
-    "sha256": "a590062736048f99d34c9a6480634f808e3b5d136c71970896b8f7ebaaf3cd80"
+    "bytes": 2560,
+    "sha256": "99bedd322858fe9b4ea42f4db628f27701de86a8fb390470b6ca3704b5ecc8b1"
   },
   "apoyo_tecnologias.py": {
     "bytes": 5404,
@@ -68,12 +76,12 @@
     "sha256": "cf2c1f4a872e2c0125c88f3a920dc40b9dc3dd896855a02e071989712050e374"
   },
   "cuestionario_ensayo.py": {
-    "bytes": 53189,
-    "sha256": "39c85ba8d8b95c4e59b4015b806a035ef3daa982fc7c8c5c432ebba2f68a080d"
+    "bytes": 54544,
+    "sha256": "0414b752e67f75067bfd819beaaaa1f837e4830165fa2b7cbbbee814cb7b536e"
   },
   "customs.py": {
-    "bytes": 25845,
-    "sha256": "6ff541021f7c85889e61e93e0b790fb1ef4ff87303ae4ba3d7dbfb6355d24385"
+    "bytes": 26615,
+    "sha256": "c032f22eca9f94c06e6f4f50b98c945ca2f9b39135e274747a204850d9b68ff3"
   },
   "datos/Base_de_datos_Final_V1.xlsx": {
     "bytes": 23342663,

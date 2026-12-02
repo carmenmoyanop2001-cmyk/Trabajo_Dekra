@@ -95,6 +95,24 @@ def cargar_config(path=None):
     return data
 
 
+def guardar_base(base, config, path=None):
+    """Recuerda la base elegida sin perder las definiciones de customs."""
+    path=Path(path or CONFIG)
+    updated=dict(config,base_datos=str(Path(base).resolve()))
+    if Path(str(config.get('base_datos') or '')).name != Path(base).name:
+        updated.pop('nombre_base',None)
+    path.parent.mkdir(parents=True,exist_ok=True)
+    fd,stage=tempfile.mkstemp(prefix='.customs_',suffix='.json',dir=path.parent)
+    try:
+        with os.fdopen(fd,'w',encoding='utf-8') as stream:
+            json.dump(updated,stream,ensure_ascii=False,indent=2)
+            stream.write('\n');stream.flush();os.fsync(stream.fileno())
+        os.replace(stage,path)
+    finally:
+        Path(stage).unlink(missing_ok=True)
+    return updated
+
+
 def validar(definicion):
     d=dict(definicion)
     for key in ('nombre','banda','modo'):

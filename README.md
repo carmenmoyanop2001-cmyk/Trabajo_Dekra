@@ -55,3 +55,7 @@ Consulta `LEEME_RENDIMIENTO.txt`. Esta entrega conserva los customs y
 optimiza la lectura, los índices, la memoria XML y el trabajo en carpetas
 de red. La ventana muestra fases, contadores y tiempo, con registro junto
 al proyecto. No se eliminan combinaciones RF para terminar antes.
+
+
+La corrección de arranque permite elegir una base que se haya movido y recuerda
+su nueva ruta sin borrar los customs. Consulta `LEEME_ARRANQUE.txt`.

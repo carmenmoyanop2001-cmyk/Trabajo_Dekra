@@ -18,13 +18,14 @@ import sys
 import threading
 import time
 import traceback
+import zipfile
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from opciones_ensayo import slots_incluidos
 from base_datos import Catalogo, BASE_PREDETERMINADA
-from customs import cargar_config, opciones as opciones_custom, es_custom, crear_custom, actualizar_catalogo, dialogo as dialogo_custom
+from customs import cargar_config, guardar_base, opciones as opciones_custom, es_custom, crear_custom, actualizar_catalogo, dialogo as dialogo_custom
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ERROR_GENERADOR = ''
@@ -674,12 +675,19 @@ class App(tk.Tk):
         base_inicial = self.custom_config.get('base_datos') or BASE_PREDETERMINADA
         try:
             self.catalogo = Catalogo(base_inicial)
-        except (OSError, ValueError):
+        except (OSError, ValueError, KeyError) as exc:
             self.catalogo = None
+            self._avisar_base_no_disponible(base_inicial, exc)
         self.var_base = tk.StringVar(value=str(self.catalogo.path if self.catalogo else base_inicial))
 
         self._crear_widgets()
         self._configurar_rueda()
+
+    def _avisar_base_no_disponible(self, path, error):
+        texto = (f'No se puede abrir la base de datos guardada:\n{path}\n\n'
+                 'Pulsa «Elegir base de datos…» y selecciona su ubicación actual. '
+                 'Los customs guardados se conservan.\n\n' + str(error))
+        self.after_idle(lambda: messagebox.showwarning('Base de datos no disponible', texto, parent=self))
 
     # ------------------------------------------------------------------
     def _crear_widgets(self):
@@ -734,16 +742,24 @@ class App(tk.Tk):
 
     def _actualizar_tecnologias(self, anteriores=None):
         from formulario_bd import fabricas
+        try:
+            customs = opciones_custom(self.catalogo) if self.catalogo else {}
+            opciones = fabricas(self.catalogo, wlan=PanelWLAN) if self.catalogo else []
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+            # La base puede haberse movido o la unidad de red desconectado
+            # después de cargar el catálogo. La ventana debe seguir abierta.
+            self.catalogo = None
+            customs, opciones = {}, []
+            self._avisar_base_no_disponible(self.var_base.get(), exc)
         for bloque in self.tecnologias.values():
             bloque.destroy()
         if getattr(self, 'marco_otros', None):
             self.marco_otros.destroy()
         self.tecnologias = {}
         self.marco_otros = None
-        customs = opciones_custom(self.catalogo) if self.catalogo else {}
         for child in self.custom_reutilizar.winfo_children():
             child.destroy()
-        for nombre, fabrica in fabricas(self.catalogo, wlan=PanelWLAN) if self.catalogo else []:
+        for nombre, fabrica in opciones:
             parent = self.custom_contenido if es_custom(nombre) else self.marco_tec
             if nombre == 'BT':
                 if self.marco_otros is None:
@@ -837,13 +853,20 @@ class App(tk.Tk):
     def _aplicar_base(self, path):
         try:
             catalogo = Catalogo(path)
-        except (OSError, ValueError, KeyError) as exc:
+            opciones_custom(catalogo)
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
             messagebox.showerror('Base no válida', str(exc))
             return
         anteriores = {n: b.seleccion() for n, b in self.tecnologias.items() if b.activa()}
         self.catalogo = catalogo
         self.var_base.set(str(catalogo.path))
         self._actualizar_tecnologias(anteriores)
+        if self.catalogo is not None:
+            try:
+                self.custom_config = guardar_base(catalogo.path, self.custom_config)
+            except OSError as exc:
+                messagebox.showwarning('Ruta no guardada',
+                    'La base se ha cargado, pero no se pudo recordar su ruta para el próximo inicio.\n\n' + str(exc), parent=self)
 
     def _cargar_respuestas(self):
         if self.catalogo is None:
