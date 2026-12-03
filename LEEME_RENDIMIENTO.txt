@@ -1,0 +1,40 @@
+GENERACION OPTIMIZADA: CUSTOMS INTEGRADOS
+
+INSTALAR LA ACTUALIZACION
+1. Cierra el programa.
+2. Extrae todos los .py de este ZIP en la carpeta de la última versión y
+   acepta reemplazarlos. Incluye los diez módulos compatibles: ocho
+   optimizados y dos de customs que se conservan para evitar mezclar versiones.
+3. Conserva customs_guardados.json y la base de datos que estés utilizando.
+4. Abre INICIAR_CUESTIONARIO.bat, elige tu base y genera un proyecto nuevo.
+
+También puedes usar el programa completo en una carpeta nueva. En ese caso,
+copia customs_guardados.json desde tu carpeta anterior para conservar Tetra
+y los demás customs guardados.
+
+MEJORAS
+- Reutiliza el catálogo si la base no ha cambiado, en vez de volver a leer
+  y analizar todas las hojas al pulsar Generar.
+- Utiliza índices para localizar las combinaciones de la base.
+- Comparte plantillas y formatos repetidos para reducir memoria.
+- Procesa el XML auxiliar sin duplicar la matriz completa.
+- Copia las plantillas una vez a una carpeta temporal local. Los archivos
+  de trabajo también se procesan localmente, evitando lecturas repetidas
+  por la red. El Excel validado se copia al destino al finalizar.
+- La ventana indica la fase y el tiempo transcurrido. El archivo
+  Proyecto.generacion.log, junto al proyecto, conserva los pasos y el error
+  completo si la generación falla.
+
+Los customs siguen admitiendo varias filas y se añaden como pestañas
+independientes. Se mantienen los datos, fórmulas y formatos del Excel.
+
+VALIDACION
+Prueba con 405 registros, incluyendo datos 5G de la base recibida y Tetra:
+53,08 segundos antes y 30,93 segundos después (41,7 % menos). Son los tiempos
+medidos en el entorno de prueba, con las dos ejecuciones hechas por separado.
+Las 68 partes del libro coinciden en contenido, fórmulas, estilos y macros;
+una hoja auxiliar difiere únicamente en la serialización del XML.
+
+También se verificaron 3.000 búsquedas contra el algoritmo original,
+1.000 dependencias de fórmulas, 500 filas de formatos, los enlaces auxiliares,
+y el indicador de progreso, el catálogo reutilizable y el registro de errores.

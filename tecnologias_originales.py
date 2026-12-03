@@ -5,6 +5,7 @@ del original ocupa las filas siguientes, con sus columnas y estilos intactos.
 Las partes originales se guardan dentro del programa y nunca se modifican.
 """
 from bisect import bisect_left, bisect_right
+from functools import lru_cache
 from collections import defaultdict
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -184,9 +185,10 @@ def _value(cell, strings):
 
 
 def _col(cell):
-    return re.sub(r'\d', '', cell.get('r'))
+    return cell.get('r').rstrip('0123456789')
 
 
+@lru_cache(maxsize=65536)
 def _norm(value):
     if value is None:
         return None
@@ -196,6 +198,7 @@ def _norm(value):
         return str(value).strip().casefold()
 
 
+@lru_cache(maxsize=256)
 def _regiones(value):
     tokens = set(re.findall(r'EN|EU|FCC|ISED', str(value).upper()))
     if 'EU' in tokens:
@@ -248,13 +251,14 @@ def _celda(row, col):
     return next((c for c in row if _col(c) == col), None)
 
 
-def _poner(row, col, value):
-    cell = _celda(row, col)
+def _poner(row, col, value, cells=None):
+    cell = cells.get(col) if cells is not None else _celda(row, col)
     if cell is None:
-        reference=_celda(row,'K')
+        reference=cells.get('K') if cells is not None else _celda(row,'K')
         attrs={'r':col+row.get('r')}
         if reference is not None and reference.get('s') is not None:attrs['s']=reference.get('s')
         cell = E.SubElement(row, _q('c'), **attrs)
+        if cells is not None: cells[col] = cell
     style, ref = cell.get('s'), cell.get('r')
     cell.clear()
     cell.set('r', ref)
@@ -342,10 +346,21 @@ class PlanOriginal:
     ranges_cache: dict = field(default_factory=dict)
     valores_rf: dict = field(default_factory=dict)
 
+    _mapped_cache: dict = field(default_factory=dict)
+    _group_cache: dict = field(default_factory=dict)
+
+    def first_in_group(self, old, group):
+        key = old, group
+        if key not in self._group_cache:
+            self._group_cache[key] = next((r for r in self.rows.get(old, ()) if self.grupos.get(r) == group), None)
+        return self._group_cache[key]
+
     def mapped(self, old, role='single'):
         if old in self.rows:
-            valid=[r for r in self.rows[old] if r not in self.nuevos_grupos]
-            return valid[-1 if role == 'end' else 0] if valid else None
+            if old not in self._mapped_cache:
+                valid=[r for r in self.rows[old] if r not in self.nuevos_grupos]
+                self._mapped_cache[old] = (valid[0], valid[-1]) if valid else (None, None)
+            return self._mapped_cache[old][1 if role == 'end' else 0]
         sorted_rows = self.sorted
         if role == 'start':
             at = bisect_left(sorted_rows, old)
@@ -384,7 +399,80 @@ def coincidencias_especificas(indices, registros):
         i != j and fields[i].items() < fields[j].items() for j in indices)]
 
 
-def preparar(familia, nombre, backend, registros, datos, folder, dir_originales, estilos, avisos):
+@lru_cache(maxsize=4096)
+def columnas_afectadas(formulas, changed, familia, nombre):
+    dependencies = []
+    for column, text in formulas:
+        refs = set()
+        for piece in _STR.split(text or '')[::2]:
+            for m in _REF.finditer(piece):
+                if familia != 'Conducted WiFi' or _sheetname(m[1]) in ('', familia, nombre):
+                    refs.add(m[3])
+                    if m[7]: refs.add(m[7])
+        dependencies.append((column, refs))
+    affected = set(changed)
+    while True:
+        more = {column for column, refs in dependencies if refs & affected}
+        if not more - affected:
+            return frozenset(affected)
+        affected.update(more)
+
+
+class IndiceCoincidencias:
+    """La misma conjunción de restricciones; cada registro se indexa una vez."""
+    def __init__(self, registros, posiciones, familia, requested):
+        self.eligible = set()
+        self.fields = {}
+        for i in posiciones:
+            view = registros[i]
+            record = view.record
+            cert = _regiones(record.params.get('cert'))
+            if cert and not cert & requested:
+                continue
+            self.eligible.add(i)
+            constraints = {}
+            for param, value in record.params.items():
+                if param not in PARAM_COL or param == 'cert' or value in (None, '', '-', 'N/A'):
+                    continue
+                if param == 'mode' and familia == 'Conducted WiFi':
+                    mode = re.fullmatch(r'(ac|ax|n|a|b|g)(\d+)?', str(value))
+                    if mode:
+                        value = token_modo('802.11' + mode[1], mode[2] or record.params.get('bw'))
+                constraints[('param', param)] = _norm(value)
+            constraints.update({('extra', key): _norm(value) for key, value in view.campos.items()})
+            for key, value in constraints.items():
+                restricted, values = self.fields.setdefault(key, (set(), {}))
+                restricted.add(i)
+                values.setdefault(value, set()).add(i)
+
+    def buscar(self, values, header_columns, familia, requested):
+        cert = _regiones(values.get('B') or values.get('BU'))
+        if cert and not cert & requested:
+            return []
+        result = self.eligible.copy()
+        for (kind, key), (restricted, matches) in self.fields.items():
+            if kind == 'param':
+                actual = values.get(PARAM_COL[key])
+                if key == 'mode' and familia == 'Conducted WiFi':
+                    actual = token_modo(str(actual), values.get('M')) if actual is not None else None
+                if actual in (None, '', 'TBD', 'N/A'):
+                    continue
+            else:
+                actual = values.get(header_columns.get(key))
+                if actual is None:
+                    continue
+            equal = matches.get(_norm(actual), set())
+            if len(restricted) == len(self.eligible):
+                result.intersection_update(equal)
+            else:
+                result.difference_update((result & restricted) - equal)
+            if not result:
+                break
+        # Los índices se añadían en orden ascendente al recorrer registros.
+        return sorted(result)
+
+
+def preparar(familia, nombre, backend, registros, datos, folder, dir_originales, estilos, avisos, log=None):
     inventario = json.loads((dir_originales / 'inventario.json').read_text(encoding='utf-8'))
     original_guardado = inventario['pestanas'].get(familia)
     if original_guardado is None:
@@ -395,7 +483,6 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
     with zipfile.ZipFile(archivo) as z:
         part = original_guardado['parte']
         root = _estructura(z, part)
-        backend_root = E.fromstring(backend)
         offset = 0  # El apoyo se conserva en una pestana veryHidden separada.
         plan = PlanOriginal(familia, nombre, archivo, part, backend, offset, root,
                             folder / (FAMILIAS[familia] + '.filas'), estilos.incorporar(z.read('xl/styles.xml')), _strings(z))
@@ -425,6 +512,7 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
             values.sort()
         span_starts = {c: [v[0] for v in values] for c, values in spans.items()}
         core = defaultdict(list)
+        matching_indices = {}
         chosen_techs = set()
         for i, view in enumerate(registros):
             record = view.record
@@ -439,6 +527,8 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
 
         def guardar(row, old, stream, fallback=False, view_id=None, grupo_origen=None):
             plan.count += 1
+            if log and plan.count % 5000 == 0:
+                log(f'{nombre}: {plan.count} filas preparadas…')
             new = plan.offset + plan.count
             plan.rows.setdefault(old, []).append(new)
             if fallback:
@@ -459,7 +549,8 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
 
         def ajustar(row, view, fallback):
             record = view.record
-            native_band = _value(_celda(row,'K'), [])
+            row_cells = {_col(c): c for c in row}
+            native_band = _value(row_cells.get('K'), [])
             tech=record.tech
             match=re.fullmatch(r'(E?GPRS) [1-4]TX',tech)
             label=match[1] if match else {'LTE CAT M1':'LTE','BT':'Bluetooth'}.get(tech,tech)
@@ -488,11 +579,11 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
                     if (col2n('AC') <= col2n(_col(c)) <= col2n('BH')
                             and c.find('s:f', NS) is None
                             and not (familia == 'Conducted WiFi' and _col(c) in ('BF', 'BH'))):
-                        _poner(row, _col(c), None)
+                        _poner(row, _col(c), None, cells=row_cells)
                 # Un registro que no existe en el original usa su formato;
                 # no hereda parámetros RF de otra combinación o banda.
                 for key,col in PARAM_COL.items():
-                    current = _celda(row,col)
+                    current = row_cells.get(col)
                     if col not in values and current is not None and current.find('s:f',NS) is None:
                         if familia == 'Conducted 5G' and key != 'cert':
                             # Conservar parametros de ensayo del modelo si la base no los define.
@@ -505,9 +596,9 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
             changed_columns = set()
             for col, value in values.items():
                 if col:
-                    if _norm(_value(_celda(row, col), [])) != _norm(value):
+                    if _norm(_value(row_cells.get(col), [])) != _norm(value):
                         changed_columns.add(col)
-                    _poner(row, col, value)
+                    _poner(row, col, value, cells=row_cells)
             # Conservar cachés independientes de los datos modificados, como
             # MPR en O = IF(J="Cat M1",1,0). Invalidar solo sus dependientes.
             affected = set(changed_columns)
@@ -515,18 +606,9 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
                 # La etiqueta solicitada cambia respecto a la salida anterior:
                 # conservar las fórmulas y recalcular sus resultados en Excel.
                 affected.add('J')
-            while True:
-                more = set()
-                for cell in row:
-                    f = cell.find('s:f', NS)
-                    if f is not None and any(
-                        (familia != 'Conducted WiFi' or _sheetname(m[1]) in ('', familia, nombre))
-                        and (m[3] in affected or m[7] in affected)
-                        for piece in _STR.split(f.text or '')[::2] for m in _REF.finditer(piece)):
-                        more.add(_col(cell))
-                if not more - affected:
-                    break
-                affected.update(more)
+            formulas = tuple((_col(c), f.text) for c in row
+                             if (f := c.find('s:f', NS)) is not None)
+            affected = columnas_afectadas(formulas, frozenset(affected), familia, nombre)
             for cell in row:
                 if _col(cell) in affected and cell.find('s:f', NS) is not None:
                     value = cell.find('s:v', NS)
@@ -644,33 +726,9 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
                                 _inline(copied, plan.strings, shared)
                                 wifi_prototypes[wifi_key] = (old, copied)
                         key = (tech, band, _norm(values.get('T')), _norm(values.get('U')))
-                        coincidencias = []
-                        for i in core.get(key, []):
-                            view, ok = registros[i], True
-                            record = view.record
-                            cert = _regiones(record.params.get('cert'))
-                            source_cert = _regiones(values.get('B') or values.get('BU'))
-                            if cert and not cert & requested or source_cert and not source_cert & requested:
-                                continue
-                            for param, val in record.params.items():
-                                if param in PARAM_COL and param != 'cert' and val not in (None, '', '-', 'N/A'):
-                                    actual = values.get(PARAM_COL[param])
-                                    if param == 'mode' and familia == 'Conducted WiFi':
-                                        actual = token_modo(str(actual), values.get('M')) if actual is not None else None
-                                        selected_mode = re.fullmatch(r'(ac|ax|n|a|b|g)(\d+)?', str(val))
-                                        if selected_mode:
-                                            val = token_modo('802.11' + selected_mode[1], selected_mode[2] or record.params.get('bw'))
-                                    if actual not in (None, '', 'TBD', 'N/A') and _norm(actual) != _norm(val):
-                                        ok = False
-                                        break
-                            if ok:
-                                for field, val in view.campos.items():
-                                    actual = values.get(header_columns.get(field))
-                                    if actual is not None and _norm(actual) != _norm(val):
-                                        ok = False
-                                        break
-                            if ok:
-                                coincidencias.append(i)
+                        if key not in matching_indices:
+                            matching_indices[key] = IndiceCoincidencias(registros, core.get(key, []), familia, requested)
+                        coincidencias = matching_indices[key].buscar(values, header_columns, familia, requested)
                         elegidas = coincidencias
                         if familia == 'Conducted LTE NB-IoT':
                             elegidas = coincidencias_especificas(coincidencias, registros)
@@ -774,6 +832,8 @@ def _ordenar_filas(plan):
     plan.fallback_rows={changed[r] for r in plan.fallback_rows}
     plan.nuevos_grupos={changed[r] for r in plan.nuevos_grupos}
     plan.view_rows={v:[changed[r] for r in values] for v,values in plan.view_rows.items()}
+    plan._mapped_cache.clear()
+    plan._group_cache.clear()
 
 
 def _preparar_merges(plan, native):
@@ -882,8 +942,7 @@ def formula(text, plan, old, new, planes, overview=None):
             return f'{_fmt_sheet(target.nombre) if sh or target is not plan else ""}{match[2]}{col}{match[4]}{a}:{match[6]}{match[7]}{match[8]}{b}'
         alias = target.alias.get((col, row))
         if target is plan and new in plan.nuevos_grupos and row>2:
-            possible=[r for r in target.rows.get(row,[]) if target.grupos.get(r)==target.grupos.get(new)]
-            dest=new if row==old else possible[0] if possible else None
+            dest = new if row == old else target.first_in_group(row, target.grupos.get(new))
             if dest is None and col in set(PARAM_COL.values())|{'J','K','T','U','AH','CB','CC','CD','CE'}:
                 return '""'
         else:
@@ -937,11 +996,14 @@ def vista_desplazable(root, header):
     E.SubElement(view, _q('selection'), activeCell='B'+str(header+1), sqref='B'+str(header+1))
 
 
-def escribir(plan, output, planes, overview=None):
+def escribir(plan, output, planes, overview=None, log=None):
     root = deepcopy(plan.root)
     data = root.find('s:sheetData', NS)
     data.clear()
-    original_pr = E.fromstring(plan.backend).find('s:sheetPr', NS)
+    # sheetPr pertenece a la cabecera: no cargar todas las celdas para leerla.
+    head = plan.backend.split(b'<sheetData', 1)[0]
+    tag = re.search(rb'<((?:[A-Za-z0-9_]+:)?worksheet)\b', head)[1]
+    original_pr = E.fromstring(head + b'</' + tag + b'>').find('s:sheetPr', NS)
     pr = root.find('s:sheetPr', NS)
     if pr is not None and original_pr is not None and original_pr.get('codeName'):
         pr.set('codeName', original_pr.get('codeName'))
@@ -1088,6 +1150,8 @@ def escribir(plan, output, planes, overview=None):
                     for number in range(last_backend + 1, plan.offset + 1):
                         writer.write(E.Element(_q('row'), r=str(number), hidden='1'))
                     for old, new, raw in _filas(plan):
+                        if log and new % 5000 == 0:
+                            log(f'{plan.nombre}: adaptando fórmulas, fila {new} de {plan.count}…')
                         active_merges = [m for m in active_merges if m[3] >= new] + merge_starts[new]
                         row = E.fromstring(raw)
                         row.set('r', str(new))

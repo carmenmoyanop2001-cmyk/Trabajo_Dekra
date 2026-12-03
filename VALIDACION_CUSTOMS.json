@@ -14,10 +14,11 @@
       "RadioB"
     ],
     "archivos_recibidos": 34,
-    "archivos_recibidos_identicos": 31,
-    "archivos_recibidos_modificados": 3,
+    "archivos_recibidos_identicos": 25,
+    "archivos_recibidos_modificados": 9,
     "modulo_nuevo": "customs.py",
-    "generacion_desde_cuestionario_validada": true
+    "generacion_desde_cuestionario_validada": true,
+    "nota": "Integración original conservada; después se aplicaron las optimizaciones documentadas en VALIDACION_RENDIMIENTO.json."
   },
   "archivos_recibidos": [
     {
@@ -35,8 +36,8 @@
     {
       "archivo": "apoyo_tecnologias.py",
       "sha256_recibido": "187f328151089543ec3ccdfa83e6ff87757438859180a344eea910dbb24faf2a",
-      "sha256_entregado": "187f328151089543ec3ccdfa83e6ff87757438859180a344eea910dbb24faf2a",
-      "modificado": false
+      "sha256_entregado": "11f80f8f1bb07e7a3d2bcb7b443cd72b5a830d9c1918d917929a84b70e475567",
+      "modificado": true
     },
     {
       "archivo": "auxiliares_originales.py",
@@ -47,8 +48,8 @@
     {
       "archivo": "base_datos.py",
       "sha256_recibido": "87afafc036b748cf4d685f87bf0962a128e1d73510e9eda47ff306a07db6a7a6",
-      "sha256_entregado": "87afafc036b748cf4d685f87bf0962a128e1d73510e9eda47ff306a07db6a7a6",
-      "modificado": false
+      "sha256_entregado": "8a152e1728217fb38203f32f080840ef13e8a815074220b17e5bac5b0d267c5d",
+      "modificado": true
     },
     {
       "archivo": "columnas_originales.py",
@@ -71,7 +72,7 @@
     {
       "archivo": "cuestionario_ensayo.py",
       "sha256_recibido": "397f2c73c39fe8499c2b19badcdc1b1e6b8bc2f7a2d25f757d6b5fba6c49cdd9",
-      "sha256_entregado": "cd256829a37c6d57f5cd14b4bf02caacc9046ed5a942ba1faae43808ffbff0d6",
+      "sha256_entregado": "0c99b01140b8cac6e63f79359eff7fdb16dc61b8dfdc6bc688a580fb4ec2e310",
       "modificado": true
     },
     {
@@ -89,7 +90,7 @@
     {
       "archivo": "generador_excel.py",
       "sha256_recibido": "41791d06a54f74f9aa903d918083c81a3859de7c24c682a402119d7624906962",
-      "sha256_entregado": "09136f05b014cbffa926d149e430958ac185b6ed8ae120090ac90aea40793d72",
+      "sha256_entregado": "11449934c76c5c9de6f7239e9598811239ba7b07cad4c69c0c0ae8c781f6809c",
       "modificado": true
     },
     {
@@ -101,8 +102,8 @@
     {
       "archivo": "hojas_base_datos.py",
       "sha256_recibido": "8fa00cec7eaca2ef4694e5979d3e42b283947e34b1b4f0e2002e26dced1202aa",
-      "sha256_entregado": "8fa00cec7eaca2ef4694e5979d3e42b283947e34b1b4f0e2002e26dced1202aa",
-      "modificado": false
+      "sha256_entregado": "717b0ebefd73e3a9eb9a645cece7cb005d227538cf01f4a5defb2e69e9d3b506",
+      "modificado": true
     },
     {
       "archivo": "nombres_hojas.py",
@@ -137,8 +138,8 @@
     {
       "archivo": "presentacion_tecnologias.py",
       "sha256_recibido": "5875f38bfef5d9cff0c5b2c18f0395cf616083dd0e2b4061bcb3b771ae425e7b",
-      "sha256_entregado": "5875f38bfef5d9cff0c5b2c18f0395cf616083dd0e2b4061bcb3b771ae425e7b",
-      "modificado": false
+      "sha256_entregado": "a41ae7350b6d2e79ddfc683dab41eb5cd61cb00fff7a2882fc92edc24b5e0477",
+      "modificado": true
     },
     {
       "archivo": "referencias_geometricas.py",
@@ -185,8 +186,8 @@
     {
       "archivo": "sarlib.py",
       "sha256_recibido": "9a101e8dca1e4c4794f8bf11379f887144f8b226f5d0a09e57e47eac33ebbace",
-      "sha256_entregado": "9a101e8dca1e4c4794f8bf11379f887144f8b226f5d0a09e57e47eac33ebbace",
-      "modificado": false
+      "sha256_entregado": "59595ad0b204bcb0e98bb5ef4429cbf78367339dfd22a3c00861e0226ceece67",
+      "modificado": true
     },
     {
       "archivo": "seleccion.py",
@@ -209,8 +210,8 @@
     {
       "archivo": "tecnologias_originales.py",
       "sha256_recibido": "3a59d99ede754acdb3354c124c24ab5e11854b5c39a0b0d1fa5460204aaa1957",
-      "sha256_entregado": "3a59d99ede754acdb3354c124c24ab5e11854b5c39a0b0d1fa5460204aaa1957",
-      "modificado": false
+      "sha256_entregado": "6abd8ecdb972548115240aaec85b66ba3d9ed6c22001bca2e551ea022e7f1c25",
+      "modificado": true
     },
     {
       "archivo": "validacion_datos.py",

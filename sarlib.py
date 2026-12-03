@@ -3,6 +3,7 @@
 import re
 from functools import lru_cache
 
+@lru_cache(maxsize=16384)
 def col2n(c):
     n = 0
     for ch in c: n = n * 26 + ord(ch) - 64

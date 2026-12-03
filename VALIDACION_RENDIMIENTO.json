@@ -1,0 +1,46 @@
+{
+  "partes": 68,
+  "diferencias_serializacion": [
+    "xl/worksheets/sheet15.xml"
+  ],
+  "contenido_formulas_estilos_macros_identicos": true,
+  "registros": 405,
+  "anterior": {
+    "version": "anterior",
+    "segundos": 53.0796163849991,
+    "memoria_mib": 589.6328125,
+    "registros": 405,
+    "hojas": [
+      "Overview",
+      "Tune-Up",
+      "Conducted 5G",
+      "Validations",
+      "SAR EN",
+      "Test Campaign",
+      "Pretesting-Others",
+      "Tetra"
+    ]
+  },
+  "optimizado": {
+    "version": "optimizado",
+    "segundos": 30.925778561000698,
+    "memoria_mib": 583.6953125,
+    "registros": 405,
+    "hojas": [
+      "Overview",
+      "Tune-Up",
+      "Conducted 5G",
+      "Validations",
+      "SAR EN",
+      "Test Campaign",
+      "Pretesting-Others",
+      "Tetra"
+    ]
+  },
+  "mejora_porcentaje": 41.7,
+  "busquedas_identicas": 3000,
+  "dependencias_identicas": 1000,
+  "filas_constructor_identicas": 500,
+  "progreso_y_registro_verificados": true,
+  "customs_preservados": true
+}
