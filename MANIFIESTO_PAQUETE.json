@@ -1,7 +1,11 @@
 {
+  "Actualizacion_Customs_Filas.zip": {
+    "bytes": 29433,
+    "sha256": "3c094781d684c36d7f27eeee7da146c20c81b90bdfd25de1bcb3cc1114dcd139"
+  },
   "Actualizacion_Rendimiento.zip": {
-    "bytes": 79630,
-    "sha256": "844bf1c6de70bfcd7fa5fd2edbb0fd2c639edd9057bd63d225a10d1116756cbe"
+    "bytes": 83339,
+    "sha256": "c9379c134ebe06b5803d3e61bcd84135c26376640d808605ce63ecc0a8ca507e"
   },
   "CAMBIOS_Y_VALIDACION/DETALLE_CORRECCIONES.txt": {
     "bytes": 2270,
@@ -24,8 +28,8 @@
     "sha256": "c190afd6a6c191d38f40070a8ef66df53bcfe35da397a0026d9379c7d49fcc56"
   },
   "Correccion_Arranque_Base.zip": {
-    "bytes": 14279,
-    "sha256": "28ba7216cb722e04b6534b55a9ecf339571dd22db2344d3a2edd39838c7189a4"
+    "bytes": 30278,
+    "sha256": "1f00a7deb3ef5594f1d19575f8046c6f3b12dd96d4db4e8bdaff083eb9e5b7c6"
   },
   "INICIAR_CUESTIONARIO.bat": {
     "bytes": 238,
@@ -37,19 +41,23 @@
   },
   "LEEME_ARRANQUE.txt": {
     "bytes": 1317,
-    "sha256": "838bb3896521be561f8c2329cb8608a13ed355690f11210d74cb6f3e6db9741b"
+    "sha256": "47bd8d4cac4b9671a40012b6a0ead92f7ab2bec0d092c4f93a1ab474dd24059d"
   },
   "LEEME_CUSTOMS.txt": {
     "bytes": 2703,
     "sha256": "5d6484ac4b46cee49a7ee63c661bfa36666945f528053be77cac118d06b8702a"
+  },
+  "LEEME_CUSTOMS_FILAS.txt": {
+    "bytes": 2288,
+    "sha256": "2548db424770270e238d4d0fccc2ca9929c2251345646a7def87e3d885bd9576"
   },
   "LEEME_RENDIMIENTO.txt": {
     "bytes": 2289,
     "sha256": "74a6043c440c9f34df6c7a5917989c54a74373107f4cb7ed1afab837648840e9"
   },
   "README.md": {
-    "bytes": 2588,
-    "sha256": "42cc5d92745213f394490d68f3da637f414de03444acf372b3941728e12b808d"
+    "bytes": 2934,
+    "sha256": "0893744b1d234f4f40f67d238a02cd76a99f867e257670af8472124a6411952f"
   },
   "apoyo_tecnologias.py": {
     "bytes": 5404,
@@ -76,12 +84,12 @@
     "sha256": "cf2c1f4a872e2c0125c88f3a920dc40b9dc3dd896855a02e071989712050e374"
   },
   "cuestionario_ensayo.py": {
-    "bytes": 54237,
-    "sha256": "11b9fb4e57a875b6833d8d6e9d8356f4eac2ad00534d724122a98d5be558e67e"
+    "bytes": 55266,
+    "sha256": "b6da6f1578f1078efedbd058d5c544a345464d740b9f062b9aa50d2bcadaacd2"
   },
   "customs.py": {
-    "bytes": 25845,
-    "sha256": "6ff541021f7c85889e61e93e0b790fb1ef4ff87303ae4ba3d7dbfb6355d24385"
+    "bytes": 34470,
+    "sha256": "24722981abd7a4bc63690e216e6ae138dcf3479a4cb4e807a3d5c60d0959bfd7"
   },
   "datos/Base_de_datos_Final_V1.xlsx": {
     "bytes": 23342663,
@@ -92,8 +100,8 @@
     "sha256": "294be2e51944fb2aa3e19e94f9d5d9f64ac3d47b726bb13abed7d3c904c2d800"
   },
   "formulario_bd.py": {
-    "bytes": 16355,
-    "sha256": "6c33a32c4b33502ca006f47a3b168a6db669bd92b805d0102fd06c8d07a2998d"
+    "bytes": 16534,
+    "sha256": "ca02f4f0d27e47051167cc4fbf1c15d61284f4ddb41a508964aa0c0ede002974"
   },
   "generador_excel.py": {
     "bytes": 31801,

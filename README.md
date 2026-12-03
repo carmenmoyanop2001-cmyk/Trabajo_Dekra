@@ -59,3 +59,11 @@ al proyecto. No se eliminan combinaciones RF para terminar antes.
 
 El cuestionario inicia sin abrir ninguna base de datos. Cada sesión utiliza
 solo el XLSX elegido por el usuario y conserva los customs guardados. Consulta `LEEME_ARRANQUE.txt`.
+
+
+## Customs con varias filas
+
+Un solo custom puede contener varias bandas, canales, frecuencias y modos.
+El editor permite añadir, corregir y quitar filas, y ampliar un custom existente
+sin ocupar otro CustomN. BW y modulación son opcionales. Se conservan todas
+las filas para los siguientes cuestionarios. Consulta `LEEME_CUSTOMS_FILAS.txt`.

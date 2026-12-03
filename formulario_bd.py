@@ -128,7 +128,9 @@ class PanelCustomCatalogo(PanelCatalogo):
     @staticmethod
     def _detalle(r):
         return (f"Región: {r.params.get('cert', '-')} | Banda: {r.band} | Canal: {r.channel} | "
-                f"Frecuencia: {r.frequency} MHz | Modo: {r.params.get('mode', '-')}")
+                f"Frecuencia: {r.frequency} MHz | Modo: {r.params.get('mode', '-')}" +
+                (f" | BW: {r.params['bw']} MHz" if 'bw' in r.params else '') +
+                (f" | Modulación: {r.params['modulation']}" if 'modulation' in r.params else ''))
 
     def lineas(self):
         selected = set(self.entrada.seleccion())

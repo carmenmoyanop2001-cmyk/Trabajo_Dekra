@@ -25,7 +25,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from opciones_ensayo import slots_incluidos
 from base_datos import Catalogo
-from customs import cargar_config, opciones as opciones_custom, es_custom, crear_custom, actualizar_catalogo, dialogo as dialogo_custom
+from customs import cargar_config, opciones as opciones_custom, es_custom, crear_custom, actualizar_catalogo, dialogo as dialogo_custom, leer_customs, filas_custom
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ERROR_GENERADOR = ''
@@ -729,7 +729,7 @@ class App(tk.Tk):
         self.marco_customs.pack(fill='x', pady=(6, 8))
         self.boton_crear_custom = ttk.Button(self.marco_customs, text='Crear custom', command=self._crear_custom)
         self.boton_crear_custom.pack(anchor='w')
-        ttk.Label(self.marco_customs, text='Define nombre, región, banda, canal, frecuencia y modo. Los customs se conservan para próximos cuestionarios.',
+        ttk.Label(self.marco_customs, text='Cada custom admite varias filas de banda, canal, frecuencia, modo y región. BW y modulación son opcionales. Se conservan para próximos cuestionarios.',
                   foreground='#555555', wraplength=620).pack(anchor='w', pady=4)
         self.custom_contenido = ttk.Frame(self.marco_customs)
         self.custom_contenido.pack(fill='x')
@@ -781,12 +781,27 @@ class App(tk.Tk):
                     self.otros_boton.configure(text='Ocultar otras tecnologías')
 
         presentes = {name.casefold() for name in customs.values()}
+        for slot, nombre in customs.items():
+            ttk.Button(self.custom_reutilizar, text='Editar filas: ' + nombre,
+                       command=lambda key=slot: self._editar_custom(key)).pack(anchor='w', pady=2)
         for custom in self.custom_config.get('customs', []):
             if custom['nombre'].casefold() not in presentes:
                 ttk.Button(self.custom_reutilizar, text='Añadir custom guardado: ' + custom['nombre'],
                            command=lambda definition=custom: self._crear_custom(definition)).pack(anchor='w', pady=2)
 
-    def _crear_custom(self, definicion=None):
+    def _editar_custom(self, slot):
+        if self._custom_busy or self.catalogo is None:
+            return
+        try:
+            definition = leer_customs(self.catalogo.path)[slot]
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+            messagebox.showerror('No se pudo abrir el custom', str(exc), parent=self)
+            return
+        definition = dialogo_custom(self, definicion=definition)
+        if definition is not None:
+            self._crear_custom(definition, editar_slot=slot)
+
+    def _crear_custom(self, definicion=None, editar_slot=None):
         if self._custom_busy:
             return
         if self.catalogo is None:
@@ -805,7 +820,7 @@ class App(tk.Tk):
         def trabajo():
             try:
                 cola.put(('ok', crear_custom(base, definicion,
-                    cargar_catalogo=lambda path: actualizar_catalogo(original, path))))
+                    cargar_catalogo=lambda path: actualizar_catalogo(original, path), editar_slot=editar_slot)))
             except Exception as exc:
                 cola.put(('error', exc))
         threading.Thread(target=trabajo, daemon=True).start()
@@ -825,10 +840,12 @@ class App(tk.Tk):
             self.catalogo = resultado['catalogo']
             self.var_base.set(str(resultado['base_datos']))
             custom = resultado['custom']
-            anteriores[custom['slot']] = {'bandas': [custom['banda']], 'modos': [custom['modo']]}
+            filas = filas_custom(custom)
+            anteriores[custom['slot']] = {'bandas': list(dict.fromkeys(r['banda'] for r in filas)),
+                                         'modos': list(dict.fromkeys(r['modo'] for r in filas))}
             self._actualizar_tecnologias(anteriores)
             messagebox.showinfo('Custom guardado',
-                f"{custom['nombre']} guardado en {custom['slot']}.\n\nBase de datos creada:\n{resultado['base_datos']}\n\nEstará disponible en los siguientes cuestionarios.")
+                f"{custom['nombre']} guardado en {custom['slot']} con {len(filas)} fila(s).\n\nBase de datos creada:\n{resultado['base_datos']}\n\nEstará disponible en los siguientes cuestionarios.")
         self.after(200, revisar)
 
     def _mostrar_otros(self):

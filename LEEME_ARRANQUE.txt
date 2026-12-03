@@ -1,8 +1,8 @@
 CORRECCION DE ARRANQUE: SOLO LA BASE ELEGIDA EN ESTA SESION
 
 1. Cierra el cuestionario.
-2. Copia cuestionario_ensayo.py de este ZIP en la carpeta que contiene
-   los archivos del programa y acepta reemplazarlo.
+2. Copia los tres archivos .py de este ZIP en la carpeta que contiene
+   los archivos del programa y acepta reemplazarlos.
 3. Abre de nuevo INICIAR_CUESTIONARIO.bat.
 4. Pulsa "Elegir base de datos..." y selecciona el Excel XLSX que quieras
    utilizar. Las tecnologías y los customs se obtienen de esa base.
