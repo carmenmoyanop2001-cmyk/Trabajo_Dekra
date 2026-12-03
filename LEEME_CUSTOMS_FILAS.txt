@@ -2,8 +2,8 @@ CUSTOMS CON VARIAS FILAS
 
 Instalación
 1. Cierra el programa.
-2. Copia los tres archivos .py incluidos en la carpeta del programa y acepta
-   reemplazarlos: customs.py, cuestionario_ensayo.py y formulario_bd.py.
+2. Copia los cuatro archivos .py incluidos en la carpeta del programa y acepta
+   reemplazarlos: customs.py, cuestionario_ensayo.py, formulario_bd.py y generador_excel.py.
 3. Conserva customs_guardados.json. No debes reemplazarlo ni borrarlo.
 4. Abre INICIAR_CUESTIONARIO.bat y elige tu base de datos XLSX.
 
@@ -36,6 +36,8 @@ Validación
   compatibilidad con customs anteriores y validación de datos/duplicados.
 - Generación de un XLSM completo con 13 combinaciones Tetra, incluidas
   combinaciones de igual canal/frecuencia pero distinto BW, modo o modulación.
-  Una sola pestaña Tetra, todos los valores y enlaces de potencia correctos.
+  Una sola pestaña Tetra, todos sus valores correctos.
 - Integridad de los enlaces SAR y de las hojas ajenas, cierre de ZIP antes
   de sustituirlo para Windows, y sintaxis compatible con Python 3.11.
+
+Corrección posterior: los customs son hojas independientes; consulta LEEME_SOLO_CUSTOMS.txt.

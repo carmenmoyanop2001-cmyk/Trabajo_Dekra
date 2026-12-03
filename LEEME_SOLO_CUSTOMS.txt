@@ -1,0 +1,28 @@
+CORRECCION: AÑADIR CUSTOMS SIN MODIFICAR LAS DEMAS PESTAÑAS
+
+Aplicar sobre la versión que ya permite varias filas por custom.
+
+1. Cierra el programa.
+2. Sustituye únicamente customs.py y generador_excel.py en la carpeta del
+   programa por los dos archivos incluidos en este ZIP.
+3. Conserva customs_guardados.json, la base de datos y los demás archivos.
+4. Abre de nuevo el cuestionario y genera un Excel nuevo.
+
+Los customs se añaden como hojas independientes. No se incorporan a las
+hojas de otras tecnologías ni se insertan enlaces de potencia en BT o SAR.
+Las hojas existentes conservan sus datos, fórmulas, formatos y visibilidad.
+El índice del libro se amplía únicamente para registrar las nuevas pestañas.
+Se reutilizan los estilos existentes sin modificar xl/styles.xml.
+
+Se mantiene el editor de varias filas, la edición del mismo CustomN y el
+registro persistente de Tetra y de los demás customs. Si se seleccionan
+solo customs, se genera un libro con sus propias pestañas.
+
+Validación
+Se han generado dos libros completos con las mismas opciones de proyecto,
+regiones EN/FCC, exposiciones, baterías, accesorios, 5G y BT: uno con la
+versión anterior sin seleccionar customs, y otro añadiendo Tetra (10 filas)
+y RadioB. Las 15 hojas previas y 78 partes del paquete son idénticas byte
+a byte, incluidos los estilos y las macros. Solo cambian los cuatro índices
+y metadatos necesarios para añadir las hojas. También se ha comprobado el
+caso de seleccionar solo customs y que la base de datos original se conserva.

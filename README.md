@@ -67,3 +67,11 @@ Un solo custom puede contener varias bandas, canales, frecuencias y modos.
 El editor permite añadir, corregir y quitar filas, y ampliar un custom existente
 sin ocupar otro CustomN. BW y modulación son opcionales. Se conservan todas
 las filas para los siguientes cuestionarios. Consulta `LEEME_CUSTOMS_FILAS.txt`.
+
+
+## Añadir customs sin modificar otras pestañas
+
+Los customs se generan como pestañas independientes. Con las mismas opciones,
+las hojas de las demás tecnologías y SAR mantienen su contenido y formato.
+Se ha verificado la identidad de todas las hojas existentes y de los estilos.
+Consulta `LEEME_SOLO_CUSTOMS.txt`.

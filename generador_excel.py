@@ -54,58 +54,68 @@ def _publicar(datos, salida, dir_plantilla, log, catalogo=None):
     """Valida y genera sin reemplazar la salida hasta comprobar el paquete."""
     from herramientas.validar_paquete import validar
     validar_datos(datos, catalogo=catalogo)
+    datos_custom = datos
+    if catalogo is not None:
+        from customs import es_custom
+        datos = dict(datos, tecnologias={name: value for name, value in datos['tecnologias'].items()
+                                         if not es_custom(name)})
+    solo_customs = not datos['tecnologias']
     target = Path(salida)
     if target.suffix.lower() != '.xlsm':
         raise ValueError('La salida debe tener extensión .xlsm.')
     log("Validando selección y preparando archivos locales…")
     with tempfile.TemporaryDirectory(prefix="dekra_generacion_") as tmp:
         candidate = Path(tmp) / 'datos.xlsm'
-        resumen = (_generar(datos, str(candidate), dir_plantilla, log, catalogo) if catalogo is not None else
-                   _generar(datos, str(candidate), dir_plantilla, log))
-        # El contexto de fórmulas contiene cierres circulares que retienen las
-        # hojas SAR. Liberarlos antes de cargar las vistas completas evita
-        # acumular ambas matrices en memoria.
-        gc.collect()
-        from corregir_2g3g import corregir_en_sitio
-        log('Comprobando fechas y formatos de 2G/3G…')
-        corregir_en_sitio(candidate)
-        if not datos['conducida']:
-            names = {s: s.removeprefix('Conducted ') for s in resumen['hojas'] if s.startswith('Conducted ')}
-            if names:
-                renombrar_tecnologias(candidate, names)
-                renombrar_resumen(resumen, names)
-        if catalogo is not None:
-            from sar_en_canales import aplicar as adaptar_canales_en
-            log('Adaptando las referencias originales SAR…')
-            resumen['formulas_cc_cd_en'] = 0  # SAR EN se restaura íntegramente desde su original.
-            resumen['formulas_cc_cd_fcc'] = adaptar_canales_en(candidate, dir_plantilla or DIR_PLANTILLA,
-                                                             destino='SAR FCC-ISED')
+        if solo_customs:
+            from customs import iniciar_libro_customs
+            resumen = iniciar_libro_customs(candidate, dir_plantilla or DIR_PLANTILLA)
+        else:
+            resumen = (_generar(datos, str(candidate), dir_plantilla, log, catalogo) if catalogo is not None else
+                       _generar(datos, str(candidate), dir_plantilla, log))
+            # El contexto de fórmulas contiene cierres circulares que retienen las
+            # hojas SAR. Liberarlos antes de cargar las vistas completas evita
+            # acumular ambas matrices en memoria.
             gc.collect()
-            from presentacion_tecnologias import aplicar
-            # Solo la presentación de tecnologías necesita el mapa de Overview.
-            # SAR EN recupera sus fórmulas del original al adaptar las referencias.
-            from overview import BAT_LIBRES, FILA_CORTE
-            extras = max(0, len(datos['baterias']) - BAT_LIBRES)
-            overview = lambda row: row + extras if row >= FILA_CORTE else row
-            log('Preparando la presentación de las tecnologías…')
-            aplicar(candidate, datos, catalogo, resumen, overview=overview, log=log)
-            gc.collect()
-        from columnas_originales import aplicar as ocultar_columnas_originales
-        log('Restaurando visibilidad de columnas y formatos…')
-        resumen['columnas_originales'] = ocultar_columnas_originales(candidate)
-        resumen['pestanas_protegidas_identicas'] = [name for name in resumen.get('pestanas_protegidas_identicas', [])
-                                                   if name not in resumen['columnas_originales']['modificadas']]
-        # No volver a sobrescribir los enlaces originales con el motor historico COUNT/INDEX.
-        _inicializar_distancias_sar(candidate)
-        _ajustar_bordes_bx_sar_en(candidate)
+            from corregir_2g3g import corregir_en_sitio
+            log('Comprobando fechas y formatos de 2G/3G…')
+            corregir_en_sitio(candidate)
+            if not datos['conducida']:
+                names = {s: s.removeprefix('Conducted ') for s in resumen['hojas'] if s.startswith('Conducted ')}
+                if names:
+                    renombrar_tecnologias(candidate, names)
+                    renombrar_resumen(resumen, names)
+            if catalogo is not None:
+                from sar_en_canales import aplicar as adaptar_canales_en
+                log('Adaptando las referencias originales SAR…')
+                resumen['formulas_cc_cd_en'] = 0  # SAR EN se restaura íntegramente desde su original.
+                resumen['formulas_cc_cd_fcc'] = adaptar_canales_en(candidate, dir_plantilla or DIR_PLANTILLA,
+                                                                 destino='SAR FCC-ISED')
+                gc.collect()
+                from presentacion_tecnologias import aplicar
+                # Solo la presentación de tecnologías necesita el mapa de Overview.
+                # SAR EN recupera sus fórmulas del original al adaptar las referencias.
+                from overview import BAT_LIBRES, FILA_CORTE
+                extras = max(0, len(datos['baterias']) - BAT_LIBRES)
+                overview = lambda row: row + extras if row >= FILA_CORTE else row
+                log('Preparando la presentación de las tecnologías…')
+                aplicar(candidate, datos, catalogo, resumen, overview=overview, log=log)
+                gc.collect()
+            from columnas_originales import aplicar as ocultar_columnas_originales
+            log('Restaurando visibilidad de columnas y formatos…')
+            resumen['columnas_originales'] = ocultar_columnas_originales(candidate)
+            resumen['pestanas_protegidas_identicas'] = [name for name in resumen.get('pestanas_protegidas_identicas', [])
+                                                       if name not in resumen['columnas_originales']['modificadas']]
+            # No volver a sobrescribir los enlaces originales con el motor historico COUNT/INDEX.
+            _inicializar_distancias_sar(candidate)
+            _ajustar_bordes_bx_sar_en(candidate)
         if catalogo is not None:
             from customs import agregar_pestanas
-            agregar_pestanas(candidate, datos, catalogo, resumen)
+            agregar_pestanas(candidate, datos_custom, catalogo, resumen)
         log('Validando la estructura y los enlaces del Excel…')
         errors = validar(str(candidate), verbose=False)
         if errors:
             raise ValueError('El Excel no supera la validación: ' + '; '.join(errors))
-        _validar_hojas_sar(candidate, datos['region'])
+        _validar_hojas_sar(candidate, [] if solo_customs else datos['region'])
         log('Copiando el Excel validado a la carpeta de destino…')
         # Procesar localmente evita releer el libro decenas de veces por SMB.
         # Publicar mediante un temporal del destino mantiene el reemplazo atómico.

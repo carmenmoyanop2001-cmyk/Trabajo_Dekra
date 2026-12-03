@@ -480,25 +480,53 @@ def dialogo(master, regiones=(), definicion=None):
 
 
 def _estilos_custom(raw):
+    """Reutiliza formatos ya presentes: el catálogo de estilos queda intacto."""
     root=E.fromstring(raw)
     fonts=root.find('s:fonts',NS);fills=root.find('s:fills',NS);xfs=root.find('s:cellXfs',NS)
-    font=E.SubElement(fonts,'{'+M+'}font')
-    E.SubElement(font,'{'+M+'}b');E.SubElement(font,'{'+M+'}sz',val='11')
-    E.SubElement(font,'{'+M+'}color',rgb='FFFFFFFF');E.SubElement(font,'{'+M+'}name',val='Calibri')
-    font_id=len(fonts)-1;fonts.set('count',str(len(fonts)))
-    fill=E.SubElement(fills,'{'+M+'}fill');pattern=E.SubElement(fill,'{'+M+'}patternFill',patternType='solid')
-    E.SubElement(pattern,'{'+M+'}fgColor',rgb='FF17365D');E.SubElement(pattern,'{'+M+'}bgColor',indexed='64')
-    fill_id=len(fills)-1;fills.set('count',str(len(fills)))
-    hs=len(xfs);head=E.SubElement(xfs,'{'+M+'}xf',numFmtId='0',fontId=str(font_id),fillId=str(fill_id),borderId='0',xfId='0',applyFont='1',applyFill='1',applyAlignment='1')
-    E.SubElement(head,'{'+M+'}alignment',horizontal='center',vertical='center',wrapText='1')
-    ns=len(xfs);E.SubElement(xfs,'{'+M+'}xf',numFmtId='0',fontId='0',fillId='0',borderId='0',xfId='0')
-    ps=len(xfs);E.SubElement(xfs,'{'+M+'}xf',numFmtId='2',fontId='0',fillId='0',borderId='0',xfId='0',applyNumberFormat='1')
-    xfs.set('count',str(len(xfs)))
-    return _xml(root),(hs,ns,ps)
+    normal=next((i for i,xf in enumerate(xfs) if all(int(xf.get(k,'0'))==0
+                for k in ('fontId','fillId','borderId','numFmtId'))),0)
+    number=next((i for i,xf in enumerate(xfs) if xf.get('numFmtId')=='2'
+                and xf.get('fillId','0')=='0' and xf.get('borderId','0')=='0'),normal)
+    header=normal;best=0
+    for i,xf in enumerate(xfs):
+        font=fonts[int(xf.get('fontId','0'))];fill=fills[int(xf.get('fillId','0'))]
+        pattern=fill.find('s:patternFill',NS);color=font.find('s:color',NS)
+        solid=pattern is not None and pattern.get('patternType')=='solid'
+        bold=font.find('s:b',NS) is not None
+        white=color is not None and color.get('rgb','').upper() in ('FFFFFFFF','FFFFFF')
+        fg=pattern.find('s:fgColor',NS) if pattern is not None else None
+        blue=fg is not None and fg.get('rgb','').upper().endswith(('17365D','1F4E78','4472C4'))
+        score=int(solid and bold)*4+int(solid and white)*3+int(solid and blue)*2
+        if score>best:header=i;best=score
+    return raw,(header,normal,number)
+
+
+def iniciar_libro_customs(path, dir_plantilla):
+    """Libro de customs cuando no se ha seleccionado otra tecnología."""
+    # Usa los formatos existentes; no toma bandas, frecuencias ni resultados.
+    with zipfile.ZipFile(Path(dir_plantilla)/'plantilla_base.zip') as template:
+        styles=template.read('xl/styles.xml')
+    wb=E.Element('{'+M+'}workbook',nsmap={None:M,'r':R})
+    E.SubElement(wb,'{'+M+'}sheets')
+    rels=E.Element('{'+P+'}Relationships',nsmap={None:P})
+    E.SubElement(rels,'{'+P+'}Relationship',Id='rId1',Type=R+'/styles',Target='styles.xml')
+    package=E.Element('{'+P+'}Relationships',nsmap={None:P})
+    E.SubElement(package,'{'+P+'}Relationship',Id='rId1',Type=R+'/officeDocument',Target='xl/workbook.xml')
+    ct=E.Element('{'+C+'}Types',nsmap={None:C})
+    for extension,ctype in (('rels','application/vnd.openxmlformats-package.relationships+xml'),('xml','application/xml')):
+        E.SubElement(ct,'{'+C+'}Default',Extension=extension,ContentType=ctype)
+    for part,ctype in (('/xl/workbook.xml','application/vnd.ms-excel.sheet.macroEnabled.main+xml'),
+                       ('/xl/styles.xml','application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml')):
+        E.SubElement(ct,'{'+C+'}Override',PartName=part,ContentType=ctype)
+    with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as out:
+        for part,raw in {'[Content_Types].xml':_xml(ct),'_rels/.rels':_xml(package),
+                         'xl/workbook.xml':_xml(wb),'xl/_rels/workbook.xml.rels':_xml(rels),'xl/styles.xml':styles}.items():
+            out.writestr(part,raw)
+    return {'hojas':[],'filas':{},'avisos':[],'sin_resolver':{}}
 
 
 def agregar_pestanas(path, datos, catalogo, resumen):
-    """Vistas editables de customs; enlaza sus potencias al apoyo RF existente."""
+    """Añade únicamente las hojas custom, sin reescribir hojas o estilos existentes."""
     records=[r for r in catalogo.seleccionar(datos) if es_custom(r.tech)]
     if not records:
         return []
@@ -511,12 +539,11 @@ def agregar_pestanas(path, datos, catalogo, resumen):
             wb=E.fromstring(z.read('xl/workbook.xml'));sheets=wb.find('s:sheets',NS)
             rels=E.fromstring(z.read('xl/_rels/workbook.xml.rels'));ct=E.fromstring(z.read('[Content_Types].xml'))
             names={s.get('name').casefold() for s in sheets}
-            targets={r.get('Id'):_part(r.get('Target')) for r in rels}
-            number=max(int(re.search(r'sheet(\d+)\.xml$',t)[1]) for t in z.namelist() if re.fullmatch(r'xl/worksheets/sheet\d+\.xml',t))
-            sheet_id=max(int(s.get('sheetId')) for s in sheets)
+            number=max((int(re.search(r'sheet(\d+)\.xml$',t)[1]) for t in z.namelist() if re.fullmatch(r'xl/worksheets/sheet\d+\.xml',t)),default=0)
+            sheet_id=max((int(s.get('sheetId')) for s in sheets),default=0)
             rid=max([0]+[int(r.get('Id')[3:]) for r in rels if re.fullmatch(r'rId\d+',r.get('Id',''))])
-            changes={};added={};links={};public=[]
-            changes['xl/styles.xml'],(hs,ns,ps)=_estilos_custom(z.read('xl/styles.xml'))
+            changes={};added={};public=[]
+            _,(hs,ns,ps)=_estilos_custom(z.read('xl/styles.xml'))
             for slot,items in groups.items():
                 name=definitions.get(slot,{}).get('nombre',slot)
                 if name.casefold() in names:
@@ -538,8 +565,6 @@ def agregar_pestanas(path, datos, catalogo, resumen):
                     values=[r.params.get('cert'),name,r.band,r.channel,r.frequency,r.params.get('mode'),None,
                             r.params.get('bw'),r.params.get('modulation')]
                     for j,v in enumerate(values):row.append(_cell(chr(65+j)+str(i),v,ps if j==6 else ns))
-                    link="'"+name.replace("'","''")+f"'!$G${i}"
-                    links.setdefault(slot,[]).append((r,link))
                 E.SubElement(root,'{'+M+'}autoFilter',ref=f'A1:I{len(items)+1}')
                 number+=1;sheet_id+=1;rid+=1;part=f'xl/worksheets/sheet{number}.xml'
                 added[part]=_xml(root)
@@ -550,36 +575,6 @@ def agregar_pestanas(path, datos, catalogo, resumen):
                 if defined is not None:
                     E.SubElement(defined,'{'+M+'}definedName',name='_xlnm._FilterDatabase',localSheetId=str(len(sheets)-1),hidden='1').text="'"+name.replace("'","''")+f"'!$A$1:$I${len(items)+1}"
                 resumen.setdefault('filas',{})[name]=len(items)
-            strings=_strings(z);found=set();hidden=[]
-            for sheet in list(sheets):
-                name=sheet.get('name')
-                if 'btcustom' not in re.sub(r'[^a-z]','',name.casefold()):continue
-                part=targets.get(sheet.get('{'+R+'}id'))
-                if not part:continue
-                root=E.fromstring(z.read(part));changed=False
-                for row in root.findall('s:sheetData/s:row',NS):
-                    vals={re.sub(r'\d','',c.get('r')):_value(c,strings) for c in row}
-                    tech=vals.get('J') if es_custom(vals.get('J')) else vals.get('BT')
-                    if tech not in links:continue
-                    choices=[(r,link) for r,link in links[tech]
-                             if str(r.band)==str(vals.get('K',vals.get('BW')))
-                             and r.channel==vals.get('T',vals.get('BY'))
-                             and r.frequency==vals.get('U',vals.get('BZ'))
-                             and ('bw' not in r.params or r.params['bw']==vals.get('M'))
-                             and ('modulation' not in r.params or r.params['modulation']==vals.get('N',vals.get('CA')))]
-                    if not choices:continue
-                    mode=vals.get('S',vals.get('BX'));cert=vals.get('B',vals.get('BU'))
-                    r,link=max(choices,key=lambda p:(p[0].params.get('mode')==mode,p[0].params.get('cert')==cert))
-                    formula=f'IF({link}="","",{link})'
-                    for col in ('AH','CB'):_put_formula(row,col,formula)
-                    if sheet.get('state','visible')=='visible':row.set('hidden','1')
-                    changed=True;found.add(tech)
-                if changed:
-                    changes[part]=_xml(root)
-                    if 'BT' not in datos['tecnologias'] and sheet.get('state','visible')=='visible':
-                        sheet.set('state','hidden');hidden.append(name)
-            if set(links)-found:
-                raise ValueError('No se pudo enlazar la potencia del custom con su tabla RF: '+', '.join(sorted(set(links)-found)))
             changes.update({'xl/workbook.xml':_xml(wb),'xl/_rels/workbook.xml.rels':_xml(rels),'[Content_Types].xml':_xml(ct)})
             props=_props(z,sheets)
             if props is not None:changes['docProps/app.xml']=props
@@ -587,7 +582,7 @@ def agregar_pestanas(path, datos, catalogo, resumen):
             _write_zip(z,dest,changes,added)
         # En Windows hay que cerrar el ZIP de entrada antes de sustituirlo.
         os.replace(dest,path)
-    resumen['hojas']=[n for n in resumen['hojas'] if n not in hidden]+public
+    resumen['hojas']=list(resumen['hojas'])+public
     resumen['customs']=public
     return public
 
