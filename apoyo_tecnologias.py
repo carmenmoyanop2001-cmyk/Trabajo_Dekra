@@ -1,7 +1,6 @@
 """Separar el apoyo RF oculto de las tablas visibles que empiezan en fila 1."""
 from copy import deepcopy
 import re
-import io
 from lxml import etree as E
 from sarlib import _REF, _STR, _sheetname, _fmt_sheet
 
@@ -31,94 +30,38 @@ def actualizar_xml(xml, nombres):
     return E.tostring(root,encoding='UTF-8',xml_declaration=True,standalone=True) if changed else xml
 
 
-def construir_apoyo(plan, limpiar=None, log=None):
-    """Mismos enlaces y desempates; normaliza cada fila visible una sola vez."""
-    from tecnologias_originales import _filas, _value, _norm, _col
+def construir_apoyo(plan):
+    """Los calculos internos leen las entradas editables de la tabla visible."""
+    from tecnologias_originales import _filas,_celda,_value,_norm,_poner,_col
     from sarlib import col2n
-    fields=('G','I','L','M','N','Q','R','S')
-    visible={}
-    for old,new,raw in _filas(plan):
-        if old<=2:continue
-        parsed=E.fromstring(raw)
-        cells={_col(c):c for c in parsed}
-        visible[new]=tuple(_norm(_value(cells.get(c),[])) for c in fields)
+    root=E.fromstring(plan.backend)
+    # Usar metadatos de la base, no las etiquetas del formato (Cat M1/LTE etc.).
+    rows={new:E.fromstring(raw) for old,new,raw in _filas(plan) if old>2}
     by_record={}
     for index,positions in plan.view_rows.items():
         record=plan.registros[index].record
         key=record.tech,_norm(record.band),_norm(record.channel),_norm(record.frequency)
-        by_record.setdefault(key,[]).extend(n for n in positions if n in visible)
-    exact_indexes={}
-    targets={}
-    low,high=col2n('AC'),col2n('BD')
-    def enlazar(row):
-        cells={_col(c):c for c in row}
-        values={c:_value(cells.get(c),[]) for c in ('J','K','T','U','X')}
+        by_record.setdefault(key,[]).extend(n for n in positions if n in rows)
+    for row in root.findall('s:sheetData/s:row',NS):
+        if int(row.get('r'))<=2:continue
+        values={c:_value(_celda(row,c),[]) for c in ('J','K','T','U','X')}
         tech=values['J']
         if tech=='Cat M1':tech='LTE CAT M1'
         if tech in ('GPRS','EGPRS') and values['X'] is not None:tech+=f" {int(values['X'])}TX"
         key=tech,_norm(values['K']),_norm(values['T']),_norm(values['U'])
         choices=by_record.get(key,[])
-        if not choices:
-            return
-        raw=tuple(_value(cells.get(c),[]) for c in fields)
-        mask=tuple(i for i,v in enumerate(raw) if v is not None)
-        wanted=tuple(_norm(raw[i]) for i in mask)
-        cachekey=key,mask,wanted
-        if cachekey not in targets:
-            indexkey=key,mask
-            if indexkey not in exact_indexes:
-                index={}
-                for number in choices:
-                    signature=tuple(visible[number][i] for i in mask)
-                    index.setdefault(signature,number)  # primer máximo, como max(...)
-                exact_indexes[indexkey]=index
-            target=exact_indexes[indexkey].get(wanted)
-            if target is None:
-                target=max(choices,key=lambda n:sum(visible[n][i]==value for i,value in zip(mask,wanted)))
-            targets[cachekey]=target
-        target=targets[cachekey]
+        if not choices:continue
+        # Preferir la misma antena/puerto/TX cuando esta descrita en el apoyo.
+        def score(number):
+            return sum(_value(_celda(row,c),[]) is not None and
+                       _norm(_value(_celda(row,c),[]))==_norm(_value(_celda(rows[number],c),[]))
+                       for c in ('G','I','L','M','N','Q','R','S'))
+        target=max(choices,key=score)
         for cell in row:
             column=_col(cell)
-            if not low<=col2n(column)<=high or cell.find('s:f',NS) is not None:continue
+            if not col2n('AC')<=col2n(column)<=col2n('BD') or cell.find('s:f',NS) is not None:continue
             ref=_fmt_sheet(plan.nombre)+column+str(target)
             for child in list(cell):cell.remove(child)
             cell.attrib.pop('t',None)
             E.SubElement(cell,'{'+M+'}f').text=f'IF({ref}="","",{ref})'
-    marker = re.search(rb'<(?:[A-Za-z0-9_]+:)?sheetData\b[^>]*>', plan.backend)
-    close = plan.backend.rfind(b'</sheetData>')
-    if marker is None or close < marker.end():
-        raise ValueError('No se encontró la tabla RF de apoyo.')
-    meta = E.fromstring(plan.backend[:marker.start()] + marker.group()[:-1] + b'/>' + plan.backend[close+12:])
-    if limpiar is not None:
-        meta = limpiar(meta)
-    blank = E.tostring(meta, encoding='UTF-8', xml_declaration=True, standalone=True)
-    empty = re.search(rb'<sheetData\b[^>]*/>', blank)
-    before, after = blank[:empty.start()], blank[empty.end():]
-    output = io.BytesIO()
-    output.write(before + empty.group()[:-2] + b'>')
-    nsmap = meta.nsmap
-    first = True
-    with io.BytesIO(plan.backend) as source:
-        for _, row in E.iterparse(source, tag='{'+M+'}row'):
-            if first:
-                output.write((row.getparent().text or '').encode())
-                first = False
-            number = int(row.get('r'))
-            if log and number % 5000 == 0:
-                log(f'{plan.nombre}: {number} filas enlazadas…')
-            if number > 2:
-                enlazar(row)
-            if limpiar is not None:
-                row = limpiar(row)
-            raw = E.tostring(row, with_tail=True)
-            end = raw.index(b'>')
-            head = raw[:end]
-            for prefix, uri in nsmap.items():
-                declaration = (' xmlns' + (':'+prefix if prefix else '') + '="'+uri+'"').encode()
-                head = head.replace(declaration, b'')
-            output.write(head + raw[end:])
-            row.clear()
-            while row.getprevious() is not None:
-                del row.getparent()[0]
-    output.write(b'</sheetData>' + after)
-    return output.getvalue()
+    return E.tostring(root,encoding='UTF-8',xml_declaration=True,standalone=True)

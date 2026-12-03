@@ -1,0 +1,44 @@
+CUSTOMS INTEGRADOS SOBRE LOS ARCHIVOS RECIBIDOS EL 03/12/2026
+
+Esta entrega utiliza como referencia los 34 archivos que acabas de pasar.
+No requiere instalar los parches anteriores de customs.
+
+ACTUALIZAR TU CARPETA ACTUAL
+1. Cierra el programa.
+2. Extrae los cuatro .py de este ZIP en la carpeta donde están tus .py.
+   Sustituye cuestionario_ensayo.py, formulario_bd.py y generador_excel.py.
+   Añade customs.py (si ya existe, reemplázalo también).
+3. Conserva customs_guardados.json y tu base de datos. No borres ninguno.
+4. Abre INICIAR_CUESTIONARIO.bat y pulsa Elegir base de datos para seleccionar
+   el Excel que quieres utilizar en esta sesión.
+
+Si utilizas el programa completo en otra carpeta, copia a ella tu archivo
+customs_guardados.json para recuperar los customs que ya tenías guardados.
+La carpeta plantilla y herramientas debe estar junto a los .py, igual que
+antes. El ZIP de actualización no las modifica.
+
+USO
+- Crear custom permite introducir varias filas bajo un solo nombre.
+- Cada fila tiene regiones, banda/rango, canal, frecuencia y modo.
+  BW (en MHz) y modulación son opcionales.
+- Añadir fila incorpora la combinación a la tabla. Para corregirla, haz
+  doble clic o usa Editar fila seleccionada y Actualizar seleccionada.
+- Guardar custom crea una copia de la base con todas las filas en el mismo
+  CustomN. La base anterior se conserva.
+- Editar filas: Tetra permite ampliar el Tetra de la base elegida.
+- Añadir custom guardado: Tetra recupera sus filas si falta en esa base.
+- Los customs producen hojas independientes. Las otras tecnologías y SAR
+  conservan sus datos, fórmulas, formatos y visibilidad.
+
+CAMBIOS Y VERIFICACION
+- Tres archivos recibidos modificados y un módulo nuevo (customs.py).
+- Los otros 31 archivos recibidos permanecen idénticos.
+- Se conserva íntegro el motor de generación recibido; se ejecuta con las
+  tecnologías normales y después se añaden las pestañas de customs.
+- Prueba del cuestionario real: crear, añadir, editar, quitar, reiniciar,
+  recuperar el custom y generar un Excel desde la ventana.
+- Prueba completa: 5G + BT + Tetra + RadioB, regiones EN/FCC. Las 15 hojas
+  existentes y 78 partes del paquete son idénticas a una generación con
+  tus archivos originales y las mismas opciones sin customs.
+- Probado también el caso de seleccionar únicamente customs.
+- Sintaxis compatible con Python 3.11.

@@ -73,9 +73,6 @@ class Constructor:
         h.sd['tail'] = validaciones_formato(h.sd['tail'], source.name.startswith('SAR '),
                                            source.name == 'Conducted BT-Custom')
         self.pending_formulas = 0
-        self._constant_ids = {value: i for i, value in enumerate(h.cpool)}
-        self._pattern_ids = {value: i for i, value in enumerate(h.patterns)}
-        self._template_ids = {value: i for i, value in enumerate(h.templates)}
 
     def append(self, index, values, mapping=None, preserve=()):
         src = self.source
@@ -100,11 +97,8 @@ class Constructor:
                         value = ('f', text, value if col in preserve else None)
             if isinstance(value, tuple):
                 pattern = tokenize(value[1], row)
-                pid = self._pattern_ids.get(pattern)
-                if pid is None:
-                    pid = len(self.h.patterns)
-                    self.h.patterns.append(pattern)
-                    self._pattern_ids[pattern] = pid
+                pid = len(self.h.patterns)
+                self.h.patterns.append(pattern)
                 cells.append((ci, style, 3, pid))
                 if len(value) > 2 and value[2] is not None:
                     kv[col] = str(value[2])
@@ -113,22 +107,13 @@ class Constructor:
             else:
                 kind = 1 if isinstance(value, (int, float)) else 2
                 value = str(value)
-                constant = kind, value
-                pi = self._constant_ids.get(constant)
-                if pi is None:
-                    pi = len(self.h.cpool)
-                    self.h.cpool.append(constant)
-                    self._constant_ids[constant] = pi
+                pi = len(self.h.cpool)
+                self.h.cpool.append((kind, value))
                 constants.append(pi)
                 kv[col] = value
                 cells.append((ci, style, kind, None))
-        template = tuple(cells)
-        tid = self._template_ids.get(template)
-        if tid is None:
-            tid = len(self.h.templates)
-            self.h.templates.append(template)
-            self._template_ids[template] = tid
-        self.h.rows.append((row, tid, array('I', constants), aid, ()))
+        self.h.templates.append(tuple(cells))
+        self.h.rows.append((row, len(self.h.templates) - 1, array('I', constants), aid, ()))
         index = len(self.h.rows) - 1
         self.h._kv[index] = kv
         self.h.by_old[row] = index
@@ -203,7 +188,7 @@ def _rf(record):
     return values
 
 
-def construir(catalogo, datos, sources, base, log=None):
+def construir(catalogo, datos, sources, base):
     records = catalogo.seleccionar(datos)
     groups = defaultdict(list)
     for record in records:
@@ -213,7 +198,6 @@ def construir(catalogo, datos, sources, base, log=None):
         groups[name].append(record)
     hojas, planes, ranges = {}, {}, {}
     for name, rows in groups.items():
-        if log: log(f'Preparando {name}: {len(rows)} registros…')
         builder = Constructor(sources(name))
         by_band = defaultdict(list)
         for record in rows:
@@ -240,7 +224,6 @@ def construir(catalogo, datos, sources, base, log=None):
             warnings.append(record.notes)
     for sar_name in (['SAR EN'] if 'EN' in seleccion_multiple(datos['region']) else []) + (
             ['SAR FCC-ISED'] if any(r in seleccion_multiple(datos['region']) for r in ('FCC', 'ISED')) else []):
-        if log: log('Preparando ' + sar_name + '…')
         hojas[sar_name], planes[sar_name] = _sar(sources(sar_name), records, datos, ranges, warnings, tune,
                                                sources('SAR FCC-ISED') if sar_name == 'SAR EN' else None)
     pending = sorted({r.tech for r in records if 'mode' not in r.params or 'bw' not in r.params})

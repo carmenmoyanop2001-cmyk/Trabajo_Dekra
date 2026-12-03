@@ -16,8 +16,6 @@ import json
 import queue
 import sys
 import threading
-import time
-import traceback
 import zipfile
 import tkinter as tk
 from datetime import datetime
@@ -680,12 +678,6 @@ class App(tk.Tk):
         self._crear_widgets()
         self._configurar_rueda()
 
-    def _avisar_base_no_disponible(self, path, error):
-        texto = (f'No se puede abrir la base de datos seleccionada:\n{path}\n\n'
-                 'Pulsa «Elegir base de datos…» y selecciona su ubicación actual. '
-                 'Los customs guardados se conservan.\n\n' + str(error))
-        self.after_idle(lambda: messagebox.showwarning('Base de datos no disponible', texto, parent=self))
-
     # ------------------------------------------------------------------
     def _crear_widgets(self):
         barra = ttk.Frame(self)
@@ -789,6 +781,13 @@ class App(tk.Tk):
                 ttk.Button(self.custom_reutilizar, text='Añadir custom guardado: ' + custom['nombre'],
                            command=lambda definition=custom: self._crear_custom(definition)).pack(anchor='w', pady=2)
 
+    def _avisar_base_no_disponible(self, path, error):
+        texto = (f'No se puede abrir la base de datos seleccionada:\n{path}\n\n'
+                 'Pulsa «Elegir base de datos…» y selecciona su ubicación actual. '
+                 'Los customs guardados se conservan.\n\n' + str(error))
+        self.after_idle(lambda: messagebox.showwarning('Base de datos no disponible', texto, parent=self))
+
+
     def _editar_custom(self, slot):
         if self._custom_busy or self.catalogo is None:
             return
@@ -800,6 +799,7 @@ class App(tk.Tk):
         definition = dialogo_custom(self, definicion=definition)
         if definition is not None:
             self._crear_custom(definition, editar_slot=slot)
+
 
     def _crear_custom(self, definicion=None, editar_slot=None):
         if self._custom_busy:
@@ -847,6 +847,7 @@ class App(tk.Tk):
             messagebox.showinfo('Custom guardado',
                 f"{custom['nombre']} guardado en {custom['slot']} con {len(filas)} fila(s).\n\nBase de datos creada:\n{resultado['base_datos']}\n\nEstará disponible en los siguientes cuestionarios.")
         self.after(200, revisar)
+
 
     def _mostrar_otros(self):
         if self.otros_contenido.winfo_manager():
@@ -982,9 +983,8 @@ class App(tk.Tk):
         errores = self._validar_general()
         try:
             if self.catalogo is None:
-                raise ValueError('Pulsa «Elegir base de datos…» antes de generar la toma de datos.')
-            if not self.catalogo.vigente(self.var_base.get()):
-                self.catalogo = Catalogo(self.var_base.get())
+                raise ValueError("Pulsa «Elegir base de datos…» antes de generar la toma de datos.")
+            self.catalogo = Catalogo(self.var_base.get())
         except (OSError, ValueError) as exc:
             errores.append('Elige una base de datos XLSX válida: ' + str(exc))
         destino = self.marco_proyecto if errores else None
@@ -1106,47 +1106,27 @@ class App(tk.Tk):
         except OSError as exc:
             messagebox.showerror('Error al guardar las respuestas', str(exc))
             return
-        registro = ruta_txt.with_suffix('.generacion.log')
-        espera = ProgresoDialog(self, "Generando el Excel de la toma de datos…", registro=registro)
+        espera = ProgresoDialog(self, "Generando el Excel de la toma de datos…")
         cola = queue.Queue()
 
         def trabajo():
             try:
-                with registro.open('w', encoding='utf-8', buffering=1) as log_file:
-                    def informar(*parts):
-                        text = ' '.join(str(p) for p in parts)
-                        log_file.write(f'{datetime.now():%Y-%m-%d %H:%M:%S} {text}\n')
-                        cola.put(('progreso', text))
-                    informar('Proyecto:', datos['proyecto'])
-                    informar('Base de datos:', catalogo.path)
-                    informar('Regiones:', ', '.join(datos['region']))
-                    informar('Tecnologías:', json.dumps(datos['tecnologias'], ensure_ascii=False))
-                    try:
-                        result = generar_excel(datos, str(salida), log=informar, catalogo=catalogo)
-                    except Exception:
-                        log_file.write(traceback.format_exc())
-                        raise
-                    cola.put(('ok', result))
-            except Exception as exc:
+                cola.put(('ok', generar_excel(datos, str(salida), log=lambda *a: None, catalogo=catalogo)))
+            except Exception as exc:                      # se muestra al usuario
                 cola.put(('error', exc))
 
         threading.Thread(target=trabajo, daemon=True).start()
 
         def revisar():
-            while True:
-                try:
-                    estado, res = cola.get_nowait()
-                except queue.Empty:
-                    self.after(200, revisar)
-                    return
-                if estado == 'progreso':
-                    espera.actualizar(res)
-                    continue
-                break
+            try:
+                estado, res = cola.get_nowait()
+            except queue.Empty:
+                self.after(200, revisar)
+                return
             espera.destroy()
             if estado == 'error':
                 messagebox.showerror("Error al generar el Excel",
-                                     f"El archivo de texto sí se generó:\n{ruta_txt}\n\nPero el Excel falló:\n{res}\n\nRegistro completo:\n{registro}")
+                                     f"El archivo de texto sí se generó:\n{ruta_txt}\n\nPero el Excel falló:\n{res}")
                 return
             hojas = ", ".join(res['hojas'])
             avisos = res.get('avisos', [])
@@ -1159,44 +1139,20 @@ class App(tk.Tk):
 class ProgresoDialog(tk.Toplevel):
     """Ventana sencilla de espera con barra indeterminada."""
 
-    def __init__(self, master, texto, registro=None):
+    def __init__(self, master, texto):
         super().__init__(master)
-        self.inicio = time.monotonic()
-        self._timer_id = None
         self.title("Un momento…")
         self.transient(master)
         self.resizable(False, False)
         marco = ttk.Frame(self, padding=20)
         marco.pack()
-        self.fase = tk.StringVar(value=texto)
-        ttk.Label(marco, textvariable=self.fase, wraplength=560).pack(pady=(0, 10))
-        self.tiempo = tk.StringVar()
-        ttk.Label(marco, textvariable=self.tiempo).pack(pady=(0, 6))
-        if registro is not None:
-            ttk.Label(marco, text='Registro: ' + str(registro), wraplength=560,
-                      foreground='#555555').pack(pady=(0, 8))
+        ttk.Label(marco, text=texto).pack(pady=(0, 10))
         barra = ttk.Progressbar(marco, mode="indeterminate", length=280)
         barra.pack()
         barra.start(15)
         self.protocol("WM_DELETE_WINDOW", lambda: None)
         self.update_idletasks()
         self.grab_set()
-        self._reloj()
-
-    def actualizar(self, texto):
-        self.fase.set(texto)
-
-    def _reloj(self):
-        seconds = int(time.monotonic() - self.inicio)
-        minutes, seconds = divmod(seconds, 60)
-        self.tiempo.set(f'Tiempo transcurrido: {minutes:02d}:{seconds:02d}')
-        self._timer_id = self.after(1000, self._reloj)
-
-    def destroy(self):
-        if self._timer_id is not None:
-            self.after_cancel(self._timer_id)
-            self._timer_id = None
-        super().destroy()
 
 
 if __name__ == "__main__":

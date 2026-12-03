@@ -10,9 +10,7 @@ import zipfile
 
 from lxml import etree as E
 
-_BASE_FINAL = Path(__file__).parent / 'datos/Base_de_datos_Final_V1.xlsx'
-BASE_PREDETERMINADA = (_BASE_FINAL if _BASE_FINAL.exists() else
-                      Path(__file__).parent / 'datos/Base_de_datos_bandas_canales_frecuencias_corregido.xlsx')
+BASE_PREDETERMINADA = Path(__file__).parent / 'datos/Base_de_datos_bandas_canales_frecuencias_corregido.xlsx'
 NS = {'s': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 
@@ -68,22 +66,6 @@ class Registro:
 
     def identity(self):
         return self.tech, self.band, self.channel, self.frequency, tuple(sorted(self.params.items()))
-
-
-class CamposFuente:
-    """Cabeceras compartidas; conserva la misma secuencia de metadatos al leer."""
-    __slots__ = ('headers', 'values')
-    def __init__(self, headers, values):
-        self.headers, self.values = headers, values
-    def __iter__(self):
-        return ((key, label, value) for (key, label), value in zip(self.headers, self.values))
-    def __len__(self):
-        return len(self.values)
-    def __getitem__(self, i):
-        if isinstance(i, slice):
-            return list(self)[i]
-        key, label = self.headers[i]
-        return key, label, self.values[i]
 
 
 class Catalogo:
@@ -152,13 +134,13 @@ class Catalogo:
                         values = {}
                         typed = {}
                         for c in row:
-                            col = c.get('r').rstrip('0123456789')
+                            col = re.sub(r'\d+', '', c.get('r'))
                             v = c.findtext('s:v', namespaces=NS)
                             if c.get('t') == 's' and v is not None:
                                 v = strings[int(v)]
                             elif c.get('t') == 'inlineStr':
                                 v = ''.join(c.xpath('.//s:t/text()', namespaces=NS))
-                            if v is None and c.find('s:f', NS) is not None:
+                            if c.find('s:f', NS) is not None and v is None:
                                 raise ValueError(f'{name}!{c.get("r")}: fórmula sin resultado guardado. Calcula y guarda la base en Excel.')
                             if v is not None:
                                 values[col] = v
@@ -174,8 +156,6 @@ class Catalogo:
                             labels = dict(values)
                             columns = {col: HEADERS[normalizar(v)] for col, v in values.items()
                                        if normalizar(v) in HEADERS}
-                            field_columns = tuple(labels)
-                            field_headers = tuple((HEADERS.get(normalizar(label)), label) for label in labels.values())
                             if not REQUIRED <= set(columns.values()):
                                 raise ValueError(f'Hoja {name}: faltan las columnas Tecnología, Banda, Canal o Frecuencia (MHz).')
                         elif values:
@@ -196,22 +176,13 @@ class Catalogo:
                             records.append(Registro(tecnologia(data['tech']), band,
                                 numero(data['channel'], where + '/Canal'), numero(data['frequency'], where + '/Frecuencia'),
                                 params, str(data.get('notes') or ''), f'{name}!{row.get("r")}'))
-                            self.campos_fuente[records[-1].source] = CamposFuente(
-                                field_headers, tuple(typed.get(col) for col in field_columns))
+                            self.campos_fuente[records[-1].source] = [
+                                (HEADERS.get(normalizar(label)), label, typed.get(col))
+                                for col, label in labels.items()]
                         row.clear()
                         while row.getprevious() is not None:
                             del row.getparent()[0]
         return records
-
-    def vigente(self, path):
-        path = Path(path).expanduser().resolve()
-        if path != self.path:
-            return False
-        digest = hashlib.sha256()
-        with path.open('rb') as stream:
-            for block in iter(lambda: stream.read(1024 * 1024), b''):
-                digest.update(block)
-        return digest.hexdigest() == self.sha256
 
     def registros(self, tech):
         """Catálogo 3G común; una tabla específica tiene prioridad."""
