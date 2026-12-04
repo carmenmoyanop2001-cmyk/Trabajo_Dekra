@@ -1,4 +1,4 @@
-# Trabajo Dekra: columnas, customs y SAR
+# Trabajo Dekra: formato 5G, columnas, customs y SAR
 
 Extrae el ZIP completo y ejecuta `INICIAR_CUESTIONARIO.bat`. Elige tu base
 de datos actual. Si hace falta instalar dependencias, ejecuta
@@ -21,3 +21,12 @@ fase y tiempo y el registro `.generacion.log` de la entrega anterior.
 Consulta **LEEME_ACTUALIZACION.txt** para actualizar una instalación,
 ver las comprobaciones y la limitación del adjunto Libro3. El ZIP de
 actualización incluido sirve sobre `rendimiento-customs-integrados-20261203`.
+
+## Corrección de formato 5G de la captura
+
+Los rótulos de banda, módulo, SCS, BW, canal y frecuencia se centran en
+los grupos realmente seleccionados, con un grupo por modulación.
+Se conservan los valores y las fórmulas en todas las filas; las selecciones
+pequeñas ya no pierden la única etiqueta visible del original.
+`Actualizacion_Formato_5G.zip` contiene los dos archivos necesarios sobre
+la última versión del 04/12/2026. Consulta `LEEME_5G_CAPTURA.txt`.

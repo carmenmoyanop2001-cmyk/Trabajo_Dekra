@@ -1,7 +1,11 @@
 {
   "Actualizacion_Columnas_Customs_SAR.zip": {
-    "bytes": 181651,
-    "sha256": "76cb07cb649f9b28a3f35742ac7409be89257d38c3b17f0016dffb24412434b8"
+    "bytes": 186549,
+    "sha256": "268080ccbd797ba136d7768aac6db7f5f79a227280ba3aba4ad72b102f5a27b9"
+  },
+  "Actualizacion_Formato_5G.zip": {
+    "bytes": 22626,
+    "sha256": "62f7b5ce029a83d5b7f211c00b3bedc26a30cb7d162ef94eb8fbacbae7c98b79"
   },
   "INICIAR_CUESTIONARIO.bat": {
     "bytes": 238,
@@ -11,9 +15,13 @@
     "bytes": 367,
     "sha256": "6ce3d974b8557333028fec5f3f21d16f83a2d36ab469b57dfa0c29277e810445"
   },
+  "LEEME_5G_CAPTURA.txt": {
+    "bytes": 2388,
+    "sha256": "7eb5b1c3b2a721381c29e4a4c289f7034af2e86045dcf76e4128b495a5315a3f"
+  },
   "LEEME_ACTUALIZACION.txt": {
-    "bytes": 2929,
-    "sha256": "bbe932a688d3607782e5dfc1f54bfafe7bc297232de97768393ed33f27963f89"
+    "bytes": 3177,
+    "sha256": "167c0a8b806957d8d9119271fdb34cdd486cfc17eb8325a9e5c3de827269584d"
   },
   "LEEME_CUSTOMS_INTEGRADOS.txt": {
     "bytes": 1523,
@@ -24,8 +32,8 @@
     "sha256": "dd962bbeaaaf4dff0dc4218fd27c6a6b74adacc90180cb2ef869b839a9fd9a68"
   },
   "README.md": {
-    "bytes": 1160,
-    "sha256": "fc5084eb281dbe739d5b1479e136259f1e6544f79c0235e31a1ed41d6bd0d61f"
+    "bytes": 1642,
+    "sha256": "43afd6336537133f57b033695ec044cd876a8705251fa31c53950a492c944f0b"
   },
   "VALIDACION_20261204.json": {
     "bytes": 1627,
@@ -34,6 +42,10 @@
   "VALIDACION_CUSTOMS.json": {
     "bytes": 9735,
     "sha256": "2e6b3b7225effe3ee0a0576ad2206ff561210083b2311ae6206ef321a41c8a19"
+  },
+  "VALIDACION_FORMATO_5G.json": {
+    "bytes": 1022,
+    "sha256": "d0f8fbf2fe10d1599831453a16eef7a063a53944e49f1fa62f31d0630079d391"
   },
   "VALIDACION_RENDIMIENTO.json": {
     "bytes": 1006,
@@ -271,6 +283,10 @@
     "bytes": 10637,
     "sha256": "107433aab5d458deb969c8d55df1a6f4f4b6708705bb490dd039c5d3f1aacf9d"
   },
+  "rotulos_5g.py": {
+    "bytes": 6609,
+    "sha256": "a178e507607860375867eca94c8cf8a36ceb0771fc96175c7671ac57cce9e008"
+  },
   "sar_en_canales.py": {
     "bytes": 15650,
     "sha256": "23530a35f161d51dff73f6f694cab7620631be4d9fc13a5c19d8627c37e706b6"
@@ -308,8 +324,8 @@
     "sha256": "68942f1e843263f8b818dd5bc69b196ca595a3e5563b8dee15319c11a5d286e6"
   },
   "tecnologias_originales.py": {
-    "bytes": 71092,
-    "sha256": "2b9db10d3290ae6dfcf163a4867e7a3a2796967fdc258a7ca5b8a2788f497476"
+    "bytes": 71511,
+    "sha256": "27eaec65a4bd2fb71c46e0ab4a5cde40562b4c825348362badeddb25e770ef9f"
   },
   "validacion_datos.py": {
     "bytes": 5566,

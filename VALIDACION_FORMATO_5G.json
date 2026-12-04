@@ -1,0 +1,35 @@
+{
+  "fecha": "2026-12-04",
+  "base": "0500fbdc3cb6825509f1c60149c5486828276df0",
+  "fuentes_actualizados": [
+    "tecnologias_originales.py",
+    "rotulos_5g.py"
+  ],
+  "referencia": "Captura 5G del usuario y primera sección n1 de la plantilla original incluida",
+  "pruebas": {
+    "bloque_40_filas_modulaciones": 5,
+    "fila_rotulos_comunes": 22,
+    "filas_rotulos_modulacion": [
+      6,
+      14,
+      22,
+      30,
+      38
+    ],
+    "fila_unica_legible": true,
+    "bw_distinto_separa_bloques": true,
+    "formulas_y_valores_conservados": true,
+    "celdas_proyecto_mixto_comparadas": 290703,
+    "estilos_otras_celdas_equivalentes": true,
+    "xlsm_validados": [
+      "Generado.xlsm",
+      "Captura_5G.xlsm"
+    ],
+    "python_sintaxis": "3.11",
+    "captura_generacion_segundos": 30.0
+  },
+  "limites": [
+    "Sin ejecución de Microsoft Excel/VBA.",
+    "Libro3.xlsx no se pudo descargar por superar 32 MiB; la captura es referencia visual, sin sustituir sus datos por valores leídos de la imagen."
+  ]
+}

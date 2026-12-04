@@ -46,3 +46,8 @@ independiente, incluyendo más de tres canales y varios modos.
 Consulta VALIDACION_20261204.json. No se ha ejecutado Microsoft Excel en
 este entorno; sus macros de fecha siguen ejecutándose al abrirlo en Excel.
 Los informes VALIDACION_CUSTOMS y VALIDACION_RENDIMIENTO son históricos.
+
+CORRECCIÓN POSTERIOR DE LA VISTA 5G
+Esta carpeta y el ZIP acumulativo ya incorporan la corrección de etiquetas
+visuales de la captura. Consulta LEEME_5G_CAPTURA.txt para los dos archivos
+que cambian respecto a la primera entrega del 04/12/2026.

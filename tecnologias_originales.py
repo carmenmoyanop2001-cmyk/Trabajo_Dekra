@@ -851,6 +851,9 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
         if plan.fallback_rows:
             avisos.append(f'{nombre}: {len(plan.fallback_rows)} registros nuevos o sin coincidencia exacta usan el formato de su tecnología, con los valores de la base.')
         _preparar_merges(plan, native_merges)
+        if familia == 'Conducted 5G':
+            from rotulos_5g import preparar as preparar_rotulos
+            preparar_rotulos(plan, estilos, puertos_5g)
         if familia == 'Conducted WiFi' and any(len(str(v.record.params.get('cert', ''))) > 9 for v in registros):
             # Las regiones multiples de la base deben caber sin quedar cortadas.
             for columna in plan.root.findall('s:cols/s:col', NS):
@@ -1065,6 +1068,9 @@ def vista_desplazable(root, header):
 
 
 def escribir(plan, output, planes, overview=None, log=None):
+    rotular_5g = None
+    if plan.familia == 'Conducted 5G':
+        from rotulos_5g import rotular as rotular_5g
     root = deepcopy(plan.root)
     data = root.find('s:sheetData', NS)
     data.clear()
@@ -1240,6 +1246,8 @@ def escribir(plan, output, planes, overview=None, log=None):
                             cell.set('r', col + str(new))
                             if cell.get('s') is not None:
                                 cell.set('s', str(int(cell.get('s')) + plan.styles['cellXfs']))
+                            if rotular_5g is not None and col in plan.rotulos_5g:
+                                rotular_5g(plan, cell, col, new)
                             for a, r, b, s, anchor in active_merges:
                                 if r <= new <= s and a <= col2n(col) <= b and (new != r or col2n(col) != a):
                                     for child in list(cell):

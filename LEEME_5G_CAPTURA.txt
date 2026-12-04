@@ -1,0 +1,43 @@
+CORRECCIÓN DEL FORMATO DE 5G SEGÚN LA CAPTURA — 04/12/2026
+
+SI YA TIENES LA ÚLTIMA VERSIÓN DEL 04/12/2026
+Cierra el programa. Extrae Actualizacion_Formato_5G.zip y sustituye estos
+DOS archivos juntos, en la misma carpeta que cuestionario_ensayo.py:
+  tecnologias_originales.py
+  rotulos_5g.py (archivo nuevo)
+Conserva tu base de datos y customs_guardados.json. Después ejecuta
+INICIAR_CUESTIONARIO.bat y vuelve a generar el Excel.
+No hacen falta nuevas dependencias.
+
+PROGRAMA COMPLETO
+Extrae todo el ZIP. Si tenías customs guardados, copia customs_guardados.json
+de tu instalación anterior junto a cuestionario_ensayo.py. Ejecuta
+INICIAR_CUESTIONARIO.bat y elige tu base actual. El ZIP acumulativo
+Actualizacion_Columnas_Customs_SAR.zip también incorpora esta corrección,
+junto con las columnas visibles, customs y SAR de la entrega anterior.
+
+QUÉ SE CORRIGE
+La plantilla original de 5G repite los datos en todas las filas, pero muestra
+solo la etiqueta central de cada grupo; las demás tienen el color del fondo.
+Al filtrar la tabla podía desaparecer la fila con texto visible.
+Ahora se reconstruye la agrupación visual con las filas realmente elegidas:
+- Región, Module port, tecnología, banda, SCS, BW, canal y frecuencia se
+  muestran en el centro del bloque correspondiente.
+- Cada modulación tiene su propio grupo y etiqueta central.
+- Los cambios de canal, frecuencia, SCS, BW, región, módulo, antena o
+  configuración separan los bloques.
+- Una selección de una sola fila sigue mostrando sus datos.
+- Se conservan todos los valores de cada fila y sus fórmulas. La agrupación
+  es visual: no se fusionan ni se vacían celdas que necesiten las fórmulas.
+Las columnas Q, R y S conservan UL RB Allocation, UL RB Start y Mode de
+la base, una combinación por fila. No se recalculan a partir de la foto.
+
+COMPROBACIONES
+La prueba de 40 filas con cinco modulaciones reproduce las posiciones de
+los rótulos de la captura. El proyecto mixto anterior conserva los valores
+y las fórmulas de sus 290.703 celdas; las demás celdas mantienen estilos
+equivalentes, aunque sus identificadores internos de estilo pueden cambiar.
+Los dos XLSM superan la validación estructural. No se ha ejecutado Microsoft
+Excel/VBA en este entorno. La foto sirve como referencia visual; Libro3.xlsx
+sigue sin poder descargarse por superar 32 MiB.
+Consulta VALIDACION_FORMATO_5G.json.
