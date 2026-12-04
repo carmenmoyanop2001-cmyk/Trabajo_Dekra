@@ -491,6 +491,32 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
         plan.segmentos = original_guardado.get('segmentos',{})
         plan.copia_original_sar = original_guardado.get('copia_del_adjunto')
         plan.registros = registros
+        procedimiento_5g = None
+        if familia == 'Conducted 5G':
+            # La copia completa contiene filas cuyo Test case quedó vacío.
+            # El maestro de la misma tecnología está en su primera fila RF.
+            with z.open(part) as master_stream:
+                for _,master in E.iterparse(master_stream,tag=_q('row')):
+                    if int(master.get('r')) <= 2:
+                        continue
+                    cell = _celda(master,'F')
+                    if cell is not None and _value(cell,plan.strings) not in (None,''):
+                        holder=E.Element(_q('row'),r=master.get('r'))
+                        holder.append(deepcopy(cell));_inline(holder,plan.strings,{})
+                        procedimiento_5g=holder[0]
+                    break
+            if procedimiento_5g is None and plan.copia_original_sar:
+                original_copy=plan.archivo.parent / plan.copia_original_sar['archivo']
+                with zipfile.ZipFile(original_copy) as original_z:
+                    original_strings=_strings(original_z)
+                    with original_z.open(plan.copia_original_sar['parte']) as master_stream:
+                        for _,master in E.iterparse(master_stream,tag=_q('row')):
+                            if int(master.get('r')) <= 2:continue
+                            cell=_celda(master,'F')
+                            if cell is not None and _value(cell,original_strings) not in (None,''):
+                                holder=E.Element(_q('row'),r=master.get('r'));holder.append(deepcopy(cell))
+                                _inline(holder,original_strings,{});procedimiento_5g=holder[0]
+                            break
         puertos_5g={}
         if familia=='Conducted 5G':
             overview_original=E.fromstring(z.read('xl/worksheets/sheet1.xml'))
@@ -550,6 +576,43 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
         def ajustar(row, view, fallback):
             record = view.record
             row_cells = {_col(c): c for c in row}
+            if familia == 'Conducted 5G':
+                # Una selección parcial puede conservar solo una fila hija
+                # de una celda combinada. Recuperar su maestro, aunque no
+                # sobreviva una combinación vertical en la vista filtrada.
+                def contenido(cell):
+                    return cell is not None and (cell.findtext('s:f',namespaces=NS) not in (None,'')
+                        or cell.findtext('s:v',namespaces=NS) not in (None,'')
+                        or bool(cell.xpath('.//s:t/text()',namespaces=NS)))
+                original_row = int(row.get('r'))
+                for col in (n2col(i) for i in range(1,15)):
+                    if contenido(row_cells.get(col)) or col not in spans:
+                        continue
+                    at = bisect_right(span_starts[col], original_row) - 1
+                    if at < 0 or spans[col][at][1] < original_row:
+                        continue
+                    start, end, anchor_col, anchor_row = spans[col][at]
+                    if anchor_col != col2n(col):
+                        continue
+                    anchor = plan.anchors.get((anchor_col,anchor_row))
+                    if not contenido(anchor):
+                        continue
+                    copied = deepcopy(anchor)
+                    copied.set('r',col+str(original_row))
+                    formula_node = copied.find('s:f',NS)
+                    if formula_node is not None and formula_node.text:
+                        formula_node.text = shift_formula(formula_node.text,original_row-anchor_row,0)
+                    previous = row_cells.get(col)
+                    if previous is not None:row.replace(previous,copied)
+                    else:row.append(copied)
+                    row_cells[col] = copied
+                if not contenido(row_cells.get('F')) and procedimiento_5g is not None:
+                    copied=deepcopy(procedimiento_5g)
+                    copied.set('r','F'+str(original_row))
+                    previous=row_cells.get('F')
+                    if previous is not None:row.replace(previous,copied)
+                    else:row.append(copied)
+                    row_cells['F']=copied
             native_band = _value(row_cells.get('K'), [])
             tech=record.tech
             match=re.fullmatch(r'(E?GPRS) [1-4]TX',tech)
@@ -658,6 +721,11 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
                     continue
                 columns=set(cells) if old<=2 else filter_columns
                 values = {c: _value(cells.get(c), plan.strings) for c in columns}
+                if familia == 'Conducted 5G' and old > 2 and procedimiento_5g is None:
+                    case = cells.get('F')
+                    if case is not None and _value(case,plan.strings) not in (None,''):
+                        holder=E.Element(_q('row'),r=str(old));holder.append(deepcopy(case))
+                        _inline(holder,plan.strings,shared);procedimiento_5g=holder[0]
                 if familia=='Conducted 5G' and old>2 and values.get('G') in (None,''):
                     port_cell=cells.get('G')
                     port_formula=port_cell.findtext('s:f',namespaces=NS) if port_cell is not None else ''

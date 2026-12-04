@@ -1,0 +1,48 @@
+ACTUALIZACIÓN DEL 04/12/2026 — COLUMNAS, CUSTOMS Y SAR
+
+PROGRAMA COMPLETO
+1. Extrae todo el ZIP antes de ejecutarlo.
+2. Si ya tenías customs guardados, copia customs_guardados.json desde tu
+   carpeta anterior a esta carpeta, junto a cuestionario_ensayo.py.
+3. Ejecuta INICIAR_CUESTIONARIO.bat y elige tu base de datos actual.
+   INSTALAR_DEPENDENCIAS.bat sirve si necesitas instalar las dependencias.
+
+ACTUALIZACIÓN DE LA VERSIÓN ANTERIOR
+El ZIP Actualizacion_Columnas_Customs_SAR.zip contiene solo los cambios
+respecto a rendimiento-customs-integrados-20261203. Cierra el programa y
+copia TODO su contenido en tu carpeta anterior, combinando las subcarpetas
+plantilla y herramientas. Incluye una plantilla nueva: no copies solo los
+archivos .py. Conserva customs_guardados.json y tu base de datos.
+Para versiones anteriores, utiliza el programa completo.
+
+CAMBIOS
+- Solo quedan visibles inicialmente las columnas indicadas para 2G-3G,
+  LTE, CATM1, NB-IoT, 5G, WiFi y customs. Las demás se ocultan, conservando
+  las celdas, las fórmulas, los anchos y los estilos existentes.
+- Cada custom conserva su nombre y todas sus filas y usa el formato nativo
+  de Libro2. Los valores del usuario rellenan su propia hoja. Las potencias
+  medidas quedan vacías; no se copian las potencias del ejemplo de Tetra.
+- Los customs seleccionados aparecen en SAR EN y SAR FCC-ISED según su
+  región, con los procedimientos originales y las referencias adaptadas a
+  su hoja, banda y canales. Al introducir las potencias, el resumen escoge
+  el canal de mayor potencia; admite varias bandas y varios modos.
+- Se corrige el reconocimiento de BW (MHz), que impedía trasladar el
+  ancho de banda de la base a la columna M de 5G. Se recuperan los campos
+  maestros A:N de las celdas combinadas de la plantilla al filtrar y el
+  Test case de la copia original, sin inventar valores para campos vacíos.
+- Las hojas auxiliares tienen nombres únicos. Antes podían compartir
+  nombre con la hoja visible, provocando reparaciones al abrir el archivo.
+- Se mantienen los customs persistentes de varias filas y las optimizaciones
+  de generación de la entrega anterior. No hay nuevas dependencias.
+
+REFERENCIAS Y COMPROBACIONES
+Se han usado Libro1 (SAR), Libro2 (custom) y las copias originales de 5G
+incluidas en el programa. El adjunto Libro3 no pudo descargarse porque
+supera el límite de transferencia de 32 MiB; falta contrastar los cambios
+específicos de ese adjunto. Puede enviarse comprimido en ZIP.
+Se han generado y validado un proyecto mixto y otro de solo custom, con
+SAR EN y FCC. Las fórmulas de selección se comprobaron con un evaluador
+independiente, incluyendo más de tres canales y varios modos.
+Consulta VALIDACION_20261204.json. No se ha ejecutado Microsoft Excel en
+este entorno; sus macros de fecha siguen ejecutándose al abrirlo en Excel.
+Los informes VALIDACION_CUSTOMS y VALIDACION_RENDIMIENTO son históricos.

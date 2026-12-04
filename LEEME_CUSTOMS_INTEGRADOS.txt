@@ -4,8 +4,9 @@ Esta entrega utiliza como referencia los 34 archivos que acabas de pasar.
 No requiere instalar los parches anteriores de customs.
 
 ACTUALIZAR TU CARPETA ACTUAL
-Consulta LEEME_RENDIMIENTO.txt. Copia todos los .py del ZIP de actualización
-como un conjunto compatible y conserva customs_guardados.json y tu base.
+Consulta LEEME_ACTUALIZACION.txt. Copia todos los archivos del ZIP de
+actualización, incluidas las subcarpetas, y conserva customs_guardados.json
+y tu base de datos.
 Para una instalación nueva, usa el programa completo, que incluye los
 recursos de plantilla y herramientas. Cada sesión comienza eligiendo la base.
 
@@ -19,8 +20,8 @@ USO
   CustomN. La base anterior se conserva.
 - Editar filas: Tetra permite ampliar el Tetra de la base elegida.
 - Añadir custom guardado: Tetra recupera sus filas si falta en esa base.
-- Los customs producen hojas independientes. Las otras tecnologías y SAR
-  conservan sus datos, fórmulas, formatos y visibilidad.
+- Cada custom produce una hoja con el formato original y participa en
+  SAR EN y SAR FCC-ISED según su región. Consulta LEEME_ACTUALIZACION.txt.
 
 GENERACION OPTIMIZADA
 Se conservan los customs de varias filas y sus datos guardados. Se han

@@ -123,6 +123,8 @@ def validar(path, verbose=True):
     sheets = re.findall(r'<sheet name="([^"]+)" sheetId="(\d+)"[^>]*r:id="(rId\d+)"', wb)
     ids = [s[1] for s in sheets]
     if len(set(ids)) != len(ids): err.append('sheetId duplicado')
+    titulos = [s[0].casefold() for s in sheets]
+    if len(set(titulos)) != len(titulos): err.append('Nombre de hoja duplicado')
     for dn in re.findall(r"<definedName[^>]*>([^<]*)</definedName>", wb):
         sh = re.match(r"'([^']+)'!", dn)
         if sh and sh.group(1).replace('&amp;', '&') not in [s[0].replace('&amp;', '&') for s in sheets]: err.append(f'definedName a hoja inexistente: {dn}')

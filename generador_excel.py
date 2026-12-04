@@ -51,42 +51,8 @@ def generar_heredado(datos, salida, dir_plantilla=None, log=print):
 
 
 def _publicar(datos, salida, dir_plantilla, log, catalogo=None):
-    """Los customs se añaden después de generar las demás hojas sin cambios."""
-    from customs import es_custom, agregar_pestanas, iniciar_libro_customs
-    custom_names = [name for name in datos.get('tecnologias', {}) if es_custom(name)]
-    if catalogo is None or not custom_names:
-        return _publicar_principal(datos, salida, dir_plantilla, log, catalogo)
-    validar_datos(datos, catalogo=catalogo)
-    target = Path(salida)
-    if target.suffix.lower() != '.xlsm':
-        raise ValueError('La salida debe tener extensión .xlsm.')
-    principal = dict(datos, tecnologias={name: value for name, value in datos['tecnologias'].items()
-                                        if not es_custom(name)})
-    with tempfile.TemporaryDirectory(prefix='customs_excel_') as tmp:
-        candidate = Path(tmp) / 'datos.xlsm'
-        if principal['tecnologias']:
-            resumen = _publicar_principal(principal, str(candidate), dir_plantilla, log, catalogo)
-        else:
-            resumen = iniciar_libro_customs(candidate, dir_plantilla or DIR_PLANTILLA)
-        log('Añadiendo únicamente las pestañas de customs…')
-        agregar_pestanas(candidate, datos, catalogo, resumen)
-        from herramientas.validar_paquete import validar
-        errors = validar(str(candidate), verbose=False)
-        if errors:
-            raise ValueError('El Excel no supera la validación: ' + '; '.join(errors))
-        _validar_hojas_sar(candidate, datos['region'] if principal['tecnologias'] else [])
-        fd, stage = tempfile.mkstemp(prefix='.' + target.name + '.', suffix='.tmp', dir=target.parent)
-        try:
-            with os.fdopen(fd, 'wb') as out, candidate.open('rb') as src:
-                shutil.copyfileobj(src, out, 1024 * 1024)
-                out.flush()
-                os.fsync(out.fileno())
-            os.replace(stage, target)
-        finally:
-            if os.path.exists(stage):
-                os.unlink(stage)
-    log(f'Excel con customs validado: {target}')
-    return resumen
+    """Generar los customs también en SAR con el procedimiento original."""
+    return _publicar_principal(datos, salida, dir_plantilla, log, catalogo)
 
 
 def _publicar_principal(datos, salida, dir_plantilla, log, catalogo=None):
@@ -134,9 +100,12 @@ def _publicar_principal(datos, salida, dir_plantilla, log, catalogo=None):
             aplicar(candidate, datos, catalogo, resumen, overview=overview, log=log,
                     dir_originales=plantillas_locales / 'originales')
             gc.collect()
+        if catalogo is not None:
+            from formato_custom import aplicar as incorporar_customs
+            incorporar_customs(candidate, datos, catalogo, resumen, plantillas_locales, overview, log)
         from columnas_originales import aplicar as ocultar_columnas_originales
         log('Restaurando visibilidad de columnas y formatos…')
-        resumen['columnas_originales'] = ocultar_columnas_originales(candidate)
+        resumen['columnas_originales'] = ocultar_columnas_originales(candidate, customs=resumen.get('customs', []))
         resumen['pestanas_protegidas_identicas'] = [name for name in resumen.get('pestanas_protegidas_identicas', [])
                                                    if name not in resumen['columnas_originales']['modificadas']]
         # No volver a sobrescribir los enlaces originales con el motor historico COUNT/INDEX.

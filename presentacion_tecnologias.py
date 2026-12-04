@@ -320,7 +320,12 @@ def aplicar(path, datos, catalogo, resumen, overview=None, log=None, dir_origina
             aux_part = f'xl/worksheets/sheet{last_part}.xml'
             aux_rid = f'rId{last_rid}'
             added[aux_part] = backend  # Se enlaza después; no duplicar aquí toda la matriz XML.
-            E.SubElement(sheets, '{' + M + '}sheet', name=current, sheetId=str(last_sheet), state='veryHidden', **{'{' + R + '}id': aux_rid})
+            aux_name = '__RF_Datos_' + str(len(plans) + 1)
+            used = {s.get('name').casefold() for s in sheets}
+            while aux_name.casefold() in used:
+                aux_name += '_'
+            nombres_apoyo[current] = aux_name
+            E.SubElement(sheets, '{' + M + '}sheet', name=aux_name, sheetId=str(last_sheet), state='veryHidden', **{'{' + R + '}id': aux_rid})
             E.SubElement(rels, '{' + P + '}Relationship', Id=aux_rid, Type=R + '/worksheet', Target='worksheets/' + Path(aux_part).name)
             E.SubElement(ct, '{' + C + '}Override', PartName='/' + aux_part, ContentType='application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml')
             support[current] = aux_part
@@ -329,6 +334,7 @@ def aplicar(path, datos, catalogo, resumen, overview=None, log=None, dir_origina
             plan = preparar(original, name, backend, registros[original], datos, folder, dir_originales, styles, avisos, log=log)
             plans.append(plan)
             parts_by_name[name] = part
+        resumen['apoyo_rf'] = dict(nombres_apoyo)
         completar_cache(plans)
         plan_by_name = {p.familia: p for p in plans}
         defined=workbook.find('s:definedNames',NS)
@@ -411,6 +417,7 @@ def aplicar(path, datos, catalogo, resumen, overview=None, log=None, dir_origina
         from sar_en_canales import restaurar_normales, contenido_sin_canales
         from auxiliares_originales import asignar, construir as construir_auxiliares
         asignar(plan_by_name)
+        resumen['auxiliares_originales_por_familia'] = {key: value.nombre_auxiliar_original for key,value in plan_by_name.items()}
         normales = {}
         for sheet in old_order:
             name = sheet.get('name')

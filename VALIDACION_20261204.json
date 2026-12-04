@@ -1,0 +1,41 @@
+{
+  "fecha": "2026-12-04",
+  "base": "99db7f5029f661b08617777ff23f6bed0d8eb3f3",
+  "archivos_codigo_o_plantilla_actualizados": [
+    "base_datos.py",
+    "columnas_originales.py",
+    "formato_custom.py",
+    "generador_excel.py",
+    "presentacion_tecnologias.py",
+    "tecnologias_originales.py",
+    "herramientas/validar_paquete.py",
+    "plantilla/custom_original.xlsx"
+  ],
+  "python_sintaxis": "3.11",
+  "generacion_mixta_segundos": 45.2,
+  "proyectos_generados": [
+    "5G + BT + Tetra de dos bandas y diez filas + RadioB de un canal; EN/FCC; baterías, accesorios y spotchecking",
+    "Solo Tetra sin conducidas, SAR EN y SAR FCC-ISED"
+  ],
+  "comprobaciones": {
+    "listas_visibilidad_exactas": true,
+    "visibilidad_no_modifica_celdas_formulas_merges": true,
+    "nombres_hojas_y_codenames_unicos": true,
+    "paquetes_xlsm_relaciones_y_comentarios_validos": true,
+    "custom_una_y_varias_bandas": true,
+    "potencias_iniciales_vacias": true,
+    "calculo_sar_canal_maximo_entre_cinco": true,
+    "calculo_sar_maximo_cambia_al_cuarto_canal": true,
+    "calculo_varios_modos": true,
+    "5g_f3_original": "2.4",
+    "5g_g3_modulo": 1,
+    "5g_l3_scs_khz": 15,
+    "5g_m3_bw_mhz": 40,
+    "5g_n3_modulacion": "QPSK"
+  },
+  "metodo_calculo": "Evaluador formulas 1.3.4 solo en entorno de pruebas; sin dependencia nueva del programa. Los datos de prueba no se incorporan a la entrega.",
+  "limitaciones": [
+    "No se ejecutó Microsoft Excel ni VBA en este entorno.",
+    "Libro3.xlsx excede el límite de descarga de 32 MiB: se ha usado la copia original 5G ya incluida, sin validar ese adjunto específico."
+  ]
+}

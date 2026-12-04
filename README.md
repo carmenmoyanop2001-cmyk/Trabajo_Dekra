@@ -1,15 +1,23 @@
-# Trabajo Dekra: customs integrados y generación optimizada
+# Trabajo Dekra: columnas, customs y SAR
 
-Ejecuta `INICIAR_CUESTIONARIO.bat` y elige tu base de datos. Para instalar
-las dependencias, utiliza `INSTALAR_DEPENDENCIAS.bat` si lo necesitas.
-Conserva `customs_guardados.json` junto a los .py; si has cambiado de carpeta,
-cópialo de tu instalación anterior para conservar Tetra y los demás customs.
+Extrae el ZIP completo y ejecuta `INICIAR_CUESTIONARIO.bat`. Elige tu base
+de datos actual. Si hace falta instalar dependencias, ejecuta
+`INSTALAR_DEPENDENCIAS.bat`.
 
-La generación reutiliza el catálogo, indexa las búsquedas y procesa las
-plantillas y los archivos temporales localmente antes de guardar el Excel
-en el destino elegido. La ventana muestra la fase y el tiempo transcurrido.
-Se guarda un registro `.generacion.log` junto al proyecto.
+Para conservar tus customs, copia `customs_guardados.json` de la carpeta
+anterior. Puedes añadir y editar varias filas dentro del mismo custom.
+Su hoja usa el formato original de Libro2 y su nombre elegido; los customs
+seleccionados también se incluyen en SAR EN y SAR FCC-ISED, con las
+fórmulas originales adaptadas al proyecto.
 
-Los customs admiten varias filas y producen pestañas independientes.
-Los datos, las fórmulas y los formatos se mantienen iguales a la versión
-anterior. Consulta `LEEME_RENDIMIENTO.txt` y `VALIDACION_RENDIMIENTO.json`.
+Las tecnologías muestran únicamente las columnas solicitadas; las demás
+siguen presentes, ocultas. Se corrigen la transferencia del ancho de banda
+y la conservación de campos maestros de 5G, además de los nombres
+repetidos de hojas auxiliares.
+
+Se mantienen el procesamiento temporal local, los índices, el indicador de
+fase y tiempo y el registro `.generacion.log` de la entrega anterior.
+
+Consulta **LEEME_ACTUALIZACION.txt** para actualizar una instalación,
+ver las comprobaciones y la limitación del adjunto Libro3. El ZIP de
+actualización incluido sirve sobre `rendimiento-customs-integrados-20261203`.

@@ -1,4 +1,8 @@
 {
+  "Actualizacion_Columnas_Customs_SAR.zip": {
+    "bytes": 181651,
+    "sha256": "76cb07cb649f9b28a3f35742ac7409be89257d38c3b17f0016dffb24412434b8"
+  },
   "INICIAR_CUESTIONARIO.bat": {
     "bytes": 238,
     "sha256": "4a89917dacfe7dba57fb963aaa64443c83aabdbdbdf13566204e483cd332a02e"
@@ -7,21 +11,25 @@
     "bytes": 367,
     "sha256": "6ce3d974b8557333028fec5f3f21d16f83a2d36ab469b57dfa0c29277e810445"
   },
+  "LEEME_ACTUALIZACION.txt": {
+    "bytes": 2929,
+    "sha256": "bbe932a688d3607782e5dfc1f54bfafe7bc297232de97768393ed33f27963f89"
+  },
   "LEEME_CUSTOMS_INTEGRADOS.txt": {
-    "bytes": 1492,
-    "sha256": "6aff6dc96031aa94260cb87e76484f5f9a47cc79c212aec91cd55b7e9880a9ef"
+    "bytes": 1523,
+    "sha256": "c1c63df1ed9895b4c425d1a65201e81f63757aad80ada768cbee9d62e42679f3"
   },
   "LEEME_RENDIMIENTO.txt": {
     "bytes": 2132,
     "sha256": "dd962bbeaaaf4dff0dc4218fd27c6a6b74adacc90180cb2ef869b839a9fd9a68"
   },
   "README.md": {
-    "bytes": 874,
-    "sha256": "1431ef29302a8a1493822c071b499146c0fa91a96e1629a03eb54c540b394858"
+    "bytes": 1160,
+    "sha256": "fc5084eb281dbe739d5b1479e136259f1e6544f79c0235e31a1ed41d6bd0d61f"
   },
-  "Rendimiento_Customs_Integrados.zip": {
-    "bytes": 81360,
-    "sha256": "3051b53b557f555817cc9c28e3c248a40ca2cf3d198984f3fd5150fb32083ebf"
+  "VALIDACION_20261204.json": {
+    "bytes": 1627,
+    "sha256": "108cc84925576a391ee3c700a1ed3debe87b74c4943d2e8027416ccf2c0eaabf"
   },
   "VALIDACION_CUSTOMS.json": {
     "bytes": 9735,
@@ -40,12 +48,12 @@
     "sha256": "1fa5251a9bb0a57c95fd7d0bf05d4ae43421d8eb41f7526d84d2d0ece347ff29"
   },
   "base_datos.py": {
-    "bytes": 15743,
-    "sha256": "8a152e1728217fb38203f32f080840ef13e8a815074220b17e5bac5b0d267c5d"
+    "bytes": 15758,
+    "sha256": "2dca19f1bcba7efcc42e487cacecb593307ad6f5817f3548921dfe6dbba4e75e"
   },
   "columnas_originales.py": {
-    "bytes": 3631,
-    "sha256": "1850630506b379ed10d452030bd601a13bf1e493d1826c0d458bfe29969c44a4"
+    "bytes": 5951,
+    "sha256": "cc35f637c7b3ed9b899d820b3e36739179af6ac34056636c4e82ab7b9eefeaa4"
   },
   "configuracion.py": {
     "bytes": 3449,
@@ -71,21 +79,25 @@
     "bytes": 2115,
     "sha256": "294be2e51944fb2aa3e19e94f9d5d9f64ac3d47b726bb13abed7d3c904c2d800"
   },
+  "formato_custom.py": {
+    "bytes": 20636,
+    "sha256": "5a257c4b1ec7d716ae550cd71cfff1e6dd73e5d017f2122eaaf7032fd01359bf"
+  },
   "formulario_bd.py": {
     "bytes": 16534,
     "sha256": "ca02f4f0d27e47051167cc4fbf1c15d61284f4ddb41a508964aa0c0ede002974"
   },
   "generador_excel.py": {
-    "bytes": 34016,
-    "sha256": "11449934c76c5c9de6f7239e9598811239ba7b07cad4c69c0c0ae8c781f6809c"
+    "bytes": 32397,
+    "sha256": "a459dc92ffbb35e3207baf3c59e52ce732279227d668712c40ef191e0456e6ab"
   },
   "generar_desde_json.py": {
     "bytes": 2056,
     "sha256": "5c5255a273418a0091369ed5e5532f45fb8c4e1300ee8897fca3de07d4761deb"
   },
   "herramientas/validar_paquete.py": {
-    "bytes": 7973,
-    "sha256": "983f7633187b0a7798e73a973e21156eaa4f68ab1de8e010d396f0bd32a4f6f6"
+    "bytes": 8102,
+    "sha256": "ce5164164233a3764520a1a96d6e259f47dde15ab1caf7c01f97b5ecf9c6538d"
   },
   "hojas_base_datos.py": {
     "bytes": 23081,
@@ -138,6 +150,10 @@
   "plantilla/cond_wifi.xz": {
     "bytes": 152876,
     "sha256": "8139b41015a8d24f41426f3c65a09640386a759a085cd8093d4d8f66afbc7fcd"
+  },
+  "plantilla/custom_original.xlsx": {
+    "bytes": 137773,
+    "sha256": "a6f9f253181f216f0442c9d73311aa02247939f977fc9bc0358591b721d8ab08"
   },
   "plantilla/formatos/cond_2g3g.xz": {
     "bytes": 7852,
@@ -240,8 +256,8 @@
     "sha256": "0903b88020fa46926640ff02a35889899e84dc9e4ff245afa5fb43728dc6e0ee"
   },
   "presentacion_tecnologias.py": {
-    "bytes": 28572,
-    "sha256": "a41ae7350b6d2e79ddfc683dab41eb5cd61cb00fff7a2882fc92edc24b5e0477"
+    "bytes": 29000,
+    "sha256": "8e6f6d00a18c8f33947bb1c29ea06acdcfbb90ed9cd2acc8d2edc508e7362cf7"
   },
   "referencias_geometricas.py": {
     "bytes": 3686,
@@ -292,8 +308,8 @@
     "sha256": "68942f1e843263f8b818dd5bc69b196ca595a3e5563b8dee15319c11a5d286e6"
   },
   "tecnologias_originales.py": {
-    "bytes": 66780,
-    "sha256": "6abd8ecdb972548115240aaec85b66ba3d9ed6c22001bca2e551ea022e7f1c25"
+    "bytes": 71092,
+    "sha256": "2b9db10d3290ae6dfcf163a4867e7a3a2796967fdc258a7ca5b8a2788f497476"
   },
   "validacion_datos.py": {
     "bytes": 5566,

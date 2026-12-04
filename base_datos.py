@@ -31,7 +31,7 @@ HEADERS = {
     'moduleport': 'module_port', 'puertomodulo': 'module_port', 'tecnologia': 'tech', 'technology': 'tech', 'banda': 'band', 'band': 'band',
     'canal': 'channel', 'channel': 'channel', 'frecuenciamhz': 'frequency',
     'frecuencia': 'frequency', 'frequencymhz': 'frequency',
-    'bandwidthmhz': 'bw', 'bandwidth': 'bw', 'bw': 'bw',
+    'bandwidthmhz': 'bw', 'bandwidth': 'bw', 'bw': 'bw', 'bwmhz': 'bw',
     'modulation': 'modulation', 'modulacion': 'modulation',
     'ulrballocation': 'rb', 'ulrbstart': 'rb_start', 'narrowbandindex': 'nb_index',
     'scskhz': 'scs', 'scs': 'scs', 'mpr': 'mpr', 'modo': 'mode', 'mode': 'mode',
