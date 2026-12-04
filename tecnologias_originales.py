@@ -798,6 +798,8 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
                             matching_indices[key] = IndiceCoincidencias(registros, core.get(key, []), familia, requested)
                         coincidencias = matching_indices[key].buscar(values, header_columns, familia, requested)
                         elegidas = coincidencias
+                        if familia == 'Conducted 5G':
+                            elegidas = [i for i in coincidencias if i not in plan.covered]
                         if familia == 'Conducted LTE NB-IoT':
                             elegidas = coincidencias_especificas(coincidencias, registros)
                         for i in elegidas:
@@ -847,6 +849,14 @@ def preparar(familia, nombre, backend, registros, datos, folder, dir_originales,
                 guardar(copied, old, out, True, view_id=i, grupo_origen=native_group)
                 plan.covered.add(i)
         _ordenar_filas(plan)
+        if familia == 'Conducted 5G':
+            from filas_5g import insertar_cp_ofdm
+            insertar_cp_ofdm(plan, puertos_5g)
+            esperadas = {i for i, v in enumerate(registros)
+                         if not _regiones(v.record.params.get('cert'))
+                         or _regiones(v.record.params['cert']) & requested}
+            if set(plan.view_rows) != esperadas or any(len(v) != 1 for v in plan.view_rows.values()):
+                raise ValueError('5G: no se han trasladado exactamente todas las combinaciones de la base.')
         plan.sorted = sorted(plan.rows)
         if plan.fallback_rows:
             avisos.append(f'{nombre}: {len(plan.fallback_rows)} registros nuevos o sin coincidencia exacta usan el formato de su tecnología, con los valores de la base.')
@@ -872,12 +882,16 @@ def _ordenar_filas(plan):
     """
     entries=[]
     foreign_order={}
+    orden_5g = ({number: i for i, numbers in plan.view_rows.items() for number in numbers}
+                if plan.familia == 'Conducted 5G' else None)
     with plan.spool.open('rb') as stream:
         while True:
             pos=stream.tell()
             try:old,new,_=pickle.load(stream)
             except EOFError:break
-            if new in plan.nuevos_grupos:
+            if orden_5g is not None:
+                key = (0, old, 0, new) if old <= 2 else (1, orden_5g[new], 0, new)
+            elif new in plan.nuevos_grupos:
                 group=plan.grupos[new]
                 foreign_order.setdefault(group,len(foreign_order))
                 key=(1,foreign_order[group],old,new)

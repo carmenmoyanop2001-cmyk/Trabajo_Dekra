@@ -16,6 +16,12 @@ def preparar(plan, estilos, overview_values=None):
     first = mod_first = previous = None
     first_styles = {}
     mod_style = 0
+    pending = getattr(plan, 'filas_cp_ofdm', set())
+
+    def center_of(start, end):
+        middle = (start + end) // 2
+        return min((n for n in range(start, end + 1) if n not in pending),
+                   key=lambda n: abs(n - middle), default=middle)
 
     def key(cell):
         if cell is None:
@@ -34,7 +40,7 @@ def preparar(plan, estilos, overview_values=None):
     def finish(end):
         if first is not None:
             for col in COLS:
-                blocks[col].append((first, end, (first + end) // 2, first_styles[col]))
+                blocks[col].append((first, end, center_of(first, end), first_styles[col]))
         if mod_first is not None:
             blocks['N'].append((mod_first, end, (mod_first + end) // 2, mod_style))
 
@@ -45,6 +51,8 @@ def preparar(plan, estilos, overview_values=None):
         cells = {_col(c): c for c in row}
         # Antena/configuración oculta también separa bloques de ensayo.
         current = tuple(key(cells.get(c)) for c in ('B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'T', 'U'))
+        if new in pending:
+            current = base
         mod = key(cells.get('N'))
         if first is None or current != base or new != previous + 1:
             finish(previous)
@@ -52,7 +60,7 @@ def preparar(plan, estilos, overview_values=None):
             base, modulation = current, mod
             first_styles = {c: int(cells[c].get('s', '0')) if c in cells else 0 for c in COLS}
             mod_style = int(cells['N'].get('s', '0')) if 'N' in cells else 0
-        elif mod != modulation:
+        elif mod != modulation or new in pending or previous in pending:
             blocks['N'].append((mod_first, previous, (mod_first + previous) // 2, mod_style))
             mod_first, modulation = new, mod
             mod_style = int(cells['N'].get('s', '0')) if 'N' in cells else 0

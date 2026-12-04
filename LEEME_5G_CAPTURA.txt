@@ -1,3 +1,7 @@
+NOTA: el parche de esta corrección anterior está incluido en la entrega
+actual. Usa LEEME_5G_FILAS.txt y Actualizacion_5G_Filas_CP_OFDM.zip para
+actualizar desde la última versión de 5G.
+
 CORRECCIÓN DEL FORMATO DE 5G SEGÚN LA CAPTURA — 04/12/2026
 
 SI YA TIENES LA ÚLTIMA VERSIÓN DEL 04/12/2026

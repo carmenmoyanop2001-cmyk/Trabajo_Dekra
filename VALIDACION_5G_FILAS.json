@@ -1,0 +1,34 @@
+{
+  "fecha": "2026-12-04",
+  "base": "9d82bb79b51da7da001423aff2aabb201dcabf8c",
+  "fuentes_actualizados": [
+    "tecnologias_originales.py",
+    "rotulos_5g.py",
+    "filas_5g.py"
+  ],
+  "comprobaciones": {
+    "diagnostico_n1_registros": 8820,
+    "causa_observada": "Los registros estaban presentes pero los fallback se ordenaban junto al primer prototipo; conservar orden de vistas de la base.",
+    "registros_base_prueba": 105,
+    "coincidencia_exacta_de_orden_y_valores": true,
+    "inner_1rb_left": 15,
+    "inner_full": 15,
+    "outer_full": 15,
+    "filas_cp_ofdm_nuevas": 3,
+    "cp_ofdm_solo_columna_N_con_contenido": true,
+    "filas_datos_ocultas": 0,
+    "celdas_otras_pestanas_comparadas": 290387,
+    "otros_valores_y_formulas_identicos": true,
+    "otros_estilos_equivalentes": true,
+    "fin_de_tabla_y_cp_ofdm_existente": true,
+    "xlsm_validados": [
+      "Filas_5G.xlsm",
+      "Generado.xlsm"
+    ],
+    "python_sintaxis": "3.11"
+  },
+  "limites": [
+    "Sin ejecución de Microsoft Excel/VBA.",
+    "Las referencias que apuntan a 5G se reubican cuando se desplazan sus filas."
+  ]
+}

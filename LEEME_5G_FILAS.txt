@@ -1,0 +1,41 @@
+ACTUALIZACIÓN 5G — FILAS DE LA BASE Y CP-OFDM QPSK — 04/12/2026
+
+SOBRE LA ÚLTIMA VERSIÓN DEL FORMATO 5G
+Cierra el programa. Extrae Actualizacion_5G_Filas_CP_OFDM.zip y copia juntos
+estos tres archivos junto a cuestionario_ensayo.py, sustituyendo los existentes:
+  tecnologias_originales.py
+  rotulos_5g.py
+  filas_5g.py (nuevo)
+Conserva tu base de datos y customs_guardados.json. Vuelve a generar el Excel.
+No hacen falta nuevas dependencias.
+
+PROGRAMA COMPLETO
+Extrae todo el ZIP. Copia customs_guardados.json desde tu carpeta anterior
+si quieres conservar tus customs. Ejecuta INICIAR_CUESTIONARIO.bat y elige
+tu base de datos actual. El parche acumulativo de columnas/customs/SAR que
+se incluye también incorpora esta corrección.
+
+CAMBIOS SOLO EN LA PRESENTACIÓN 5G
+- Cada combinación seleccionada de la base se copia una vez, con sus valores
+  literales, y las filas siguen el orden de la base. No se recalculan los RB.
+- Antes, algunas combinaciones sin coincidencia exacta con la plantilla
+  quedaban desplazadas al principio de la tabla, separadas de su bloque.
+  Ahora Inner 1RB Left, Inner Full, Outer Full y los demás modos quedan
+  en la posición que corresponde a su orden en la base.
+- Se comprueba que todas las combinaciones seleccionadas se hayan copiado.
+- Tras cada bloque QPSK se añade una fila del mismo formato, cuya única
+  celda con contenido es N: CP-OFDM QPSK. No es un registro de la base ni
+  añade un ensayo SAR: es una fila pendiente para completar después.
+- Las referencias a las filas RF reales se adaptan al desplazamiento.
+  Las etiquetas agrupadas de 5G mantienen la presentación de la captura.
+
+COMPROBACIONES
+105 combinaciones de la base original: orden y datos idénticos, incluidos
+15 registros de cada uno de los tres modos señalados. Tres filas nuevas de
+CP-OFDM QPSK, solo con N rellena, y ninguna fila de datos oculta.
+Comparación de 290.387 celdas del resto de pestañas del proyecto de prueba:
+valores y fórmulas idénticos, estilos equivalentes. Las referencias a 5G
+pueden cambiar de número de fila para seguir apuntando al mismo dato.
+Se validaron los XLSM y los casos de QPSK al final de la tabla y CP-OFDM ya
+existente. No se ha ejecutado Microsoft Excel/VBA en este entorno.
+Consulta VALIDACION_5G_FILAS.json.
